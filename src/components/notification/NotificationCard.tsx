@@ -54,6 +54,11 @@ function NotificationCard({ notification }: { notification: INotification }) {
   const { applyForService } = useApplication()
   const handleClick = () => {
     switch (notification.type) {
+      case "BOOKING_CREATED":
+        router.push(`/dashboard/product/kiosk?type=mybooking`);
+        markAsRead.mutate([notification.id]);
+        setNotifyModal(false)
+        break;
       case "CHAT": {
         router.push(`/dashboard/chats?activeID=${notification.typeID}`);
         markAsRead.mutate([notification.id]);
@@ -117,7 +122,7 @@ function NotificationCard({ notification }: { notification: INotification }) {
         break;
       }
       default: {
-        markAsRead.mutate([notification.id]); 
+        markAsRead.mutate([notification.id]);
         break;
       }
     }
@@ -189,12 +194,12 @@ function NotificationCard({ notification }: { notification: INotification }) {
           )}
           {(notification?.type === "SERVICE_REQUEST") && (
             <Flex gap={"3"} >
-              <Button onClick={()=> setOpen(true)} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Provide Service</Button>
+              <Button onClick={() => setOpen(true)} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Provide Service</Button>
             </Flex>
           )}
           {(notification?.type === "RENTAL_REQUEST") && (
             <Flex gap={"3"} >
-              <Button onClick={()=> setShow(true)} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Provide Service</Button>
+              <Button onClick={() => setShow(true)} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Provide Service</Button>
             </Flex>
           )}
           <CustomText fontSize={"10px"} >
