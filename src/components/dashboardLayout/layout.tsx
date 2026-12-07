@@ -6,7 +6,7 @@ import { useColorMode } from "@/components/ui/color-mode";
 import useCustomTheme from "@/hooks/useTheme";
 import SideBar from "./sidebar";
 import Navbar from "./navbar";
-import { usePathname,useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import BottomBar from "./bottomBar";
 import LogInSpinner from "@/components/shared/loginSpinner";
 import useNotificationHook from "@/hooks/useNotificationHook";
@@ -47,7 +47,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             zIndex={10}
             overflowY="auto"
             bottom={frame ? "0px" : ["70px", "70px", "70px", "0px", "0px"]}
-            top={frame ? "0px" : ["76px", "76px", "76px", "0px", "0px"]}
+            top={frame ? "0px" : ["76px", "76px", "0px", "0px", "0px"]}
             insetX="0px"
           >
             {children}
