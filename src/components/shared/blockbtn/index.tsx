@@ -4,11 +4,11 @@ import { BlockList } from '@/types/blockList';
 import { PaginatedResponse } from '@/types/paginatedResponse';
 import { URLS } from '@/constants/urls';
 import httpService from '@/lib/httpService';
-import { Box,Button,Flex } from '@chakra-ui/react';
+import { Box, Button, Flex } from '@chakra-ui/react';
 import { useToast } from '@/lib/chakraCompat';
-import React,{ useState } from 'react';
+import React, { useState } from 'react';
 import { CgMore } from "react-icons/cg";
-import { useMutation,useQuery,useQueryClient } from '@/lib/queryCompat';
+import { useMutation, useQuery, useQueryClient } from '@/lib/queryCompat';
 import LoadingAnimation from '@/components/shared/loadingAnimation';
 import useCustomTheme from '@/hooks/useTheme';
 
@@ -39,7 +39,7 @@ function BlockBtn(props: Props) {
     const { userId } = useDetails((state) => state);
     const queryClient = useQueryClient()
 
-    const { bodyTextColor, mainBackgroundColor, borderColor } = useCustomTheme();
+    const { bodyTextColor, mainBackgroundColor, headerTextColor } = useCustomTheme();
 
     const self = userId === user_index;
 
@@ -56,7 +56,7 @@ function BlockBtn(props: Props) {
             });
             setIds(ids);
         }
-    }); 
+    });
 
 
     const handleBlock = useMutation({
@@ -147,7 +147,7 @@ function BlockBtn(props: Props) {
     }
 
     return (
-        (<Flex position={"relative"} width={isprofile ? "fit-content" : "full"} >
+        <Flex position={"relative"} width={isprofile ? "full" : "full"} >
             {isprofile && (
                 <>
                     {ids.includes(user_index) && (
@@ -165,11 +165,12 @@ function BlockBtn(props: Props) {
                         //     Block
                         // </Text>
 
-                        (<Button height={"fit-content"} _hover={{ backgroundColor: mainBackgroundColor }} fontWeight={"normal"} bgColor={mainBackgroundColor} loading={isLoading || isRefetching || handleBlock?.isLoading} onClick={() => handleBlock.mutate({
+                        (<Button height={"fit-content"} _hover={{ backgroundColor: mainBackgroundColor }} fontWeight={"normal"} bgColor={mainBackgroundColor} color={headerTextColor} loading={isLoading || isRefetching || handleBlock?.isLoading} onClick={() => handleBlock.mutate({
                             blockType: "USER",
                             typeID: user_index,
-                        })} fontSize={"md"} width={"full"}>Block
-                                                    </Button>)
+                        })} fontSize={"md"} width={"full"}   >
+                            Block
+                        </Button>)
                     )}
                 </>
             )}
@@ -187,7 +188,7 @@ function BlockBtn(props: Props) {
             )}
             {showModal === user_index && (
                 <Box position={"absolute"} zIndex={"20"} right={"0px"} left={"0px"} top={"25px"}  >
-                    <Button onClick={(e) => blockSuggestion(e)} fontSize={"sm"}  _hover={{ backgroundColor: mainBackgroundColor }} bgColor={mainBackgroundColor} width={"full"}>
+                    <Button onClick={(e) => blockSuggestion(e)} fontSize={"sm"} _hover={{ backgroundColor: mainBackgroundColor }} bgColor={mainBackgroundColor} width={"full"}>
                         {loading === user_index ? "Loading.." : "Block"}
                     </Button>
                 </Box>
@@ -195,7 +196,7 @@ function BlockBtn(props: Props) {
             {showModal === user_index && (
                 <Box onClick={closeHandler} position={"fixed"} inset={"0px"} zIndex={"10"} />
             )}
-        </Flex>)
+        </Flex>
     );
 }
 

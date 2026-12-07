@@ -1,6 +1,6 @@
 "use client";
 
-import { Box,Flex,Text } from "@chakra-ui/react";
+import { Box, Flex, Text } from "@chakra-ui/react";
 import ExploreCarousel from "@/features/explore/components/carousel";
 import SugestedUserSection from "@/features/explore/components/suggestedusersection";
 import SearchBar from "@/features/explore/components/searchbar";
@@ -47,9 +47,9 @@ export default function Explore() {
         </Flex>
 
         {/* Mobile Search Bar */}
-        <Box w="full" display={["block", "block", "block", "none"]}>
+        {/* <Box w="full" display={["block", "block", "block", "none"]}>
           <SearchBar />
-        </Box>
+        </Box> */}
 
         {/* Top Events */}
         <ExploreCarousel />
