@@ -1,257 +1,353 @@
-'use client';
-import { Box, Button, HStack, Image, Spinner, VStack, useColorMode, useToast } from '@chakra-ui/react'
-import React, { use, useEffect } from 'react'
-import { ArrowLeft2, ArrowRight2, Camera } from 'iconsax-react'
-import CustomText from '@/components/general/Text'
-import { THEME } from '@/theme'
-import { useForm } from '@/hooks/useForm'
-import { editProfileSchema } from '@/services/validations'
-import { CustomInput } from '@/components/Form/CustomInput'
-import Link from 'next/link';
-import { useDetails } from '@/global-state/useUserDetails';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
-import httpService from '@/utils/httpService';
-import { IMAGE_URL, URLS } from '@/services/urls';
-import { IUser } from '@/models/User';
-import AWSHook from '@/hooks/awsHook';
-import { useRouter } from 'next/navigation'
-import { isValid } from 'zod';
-import useCustomTheme from '@/hooks/useTheme';
-import UserImage from '@/components/sharedComponent/userimage';
+"use client";
 
-function EditProfile() {
-    const [user, setUser] = React.useState<IUser | null>(null);
-    const [pic, setPic] = React.useState("");
-    const [showEmail, setShowEmail] = React.useState(false);
-    const { userId, firstName, lastName, username } = useDetails((state) => state);
-    const { uploadedFile, fileUploadHandler, loading, reset } = AWSHook();
-    const queryClient = useQueryClient();
+import React from "react";
+import Link from "next/link";
+import { Box, Flex, HStack, Spinner, Text, VStack } from "@chakra-ui/react";
+import { Form, Formik } from "formik";
+import * as Yup from "yup";
+import { Camera, ChevronRight, UserCog } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/lib/chakraCompat";
+import { useColorMode } from "@/components/ui/color-mode";
+import { useDetails } from "@/store/useUserDetails";
+import { useMutation, useQuery, useQueryClient } from "@/lib/queryCompat";
+import httpService from "@/lib/httpService";
+import { assetUrl, URLS } from "@/constants/urls";
+import { IUser } from "@/types/user";
+import AWSHook from "@/hooks/awsHook";
+import useCustomTheme from "@/hooks/useTheme";
+import UserImage from "@/components/shared/userimage";
+import LoadingAnimation from "@/components/shared/loadingAnimation";
+import {
+  CustomButton,
+  CustomFormShell,
+  CustomInput,
+} from "@/components/custom";
 
-    const ref = React.useRef<HTMLInputElement>(null);
-    const router = useRouter();
-    const toast = useToast();
-
-    const {
-        bodyTextColor,
-        primaryColor,
-        secondaryBackgroundColor,
-        mainBackgroundColor,
-        borderColor,
-    } = useCustomTheme();
-    const { colorMode, toggleColorMode } = useColorMode();
-
-    const { renderForm, setValue, formState: { isDirty, }, watch, values } = useForm({
-        defaultValues: {
-            firstName: firstName,
-            lastName: lastName,
-            username: user?.username,
-            website: user?.data?.webAddress?.value,
-            aboutme: user?.data?.about?.value,
-            image: user?.data?.imgMain?.value
-        },
-        validationSchema: editProfileSchema,
-        submit: (data: {
-            firstName: string,
-            lastName: string,
-            username: string,
-            website: string,
-            aboutme: string,
-            image: string
-        }) => {
-            if (loading || isLoading || !isValid) {
-                return;
-            }
-            else {
-                const dataOb = {
-                    "firstName": data.firstName,
-                    "showEmail": showEmail,
-                    "lastName": data.lastName,
-                    "publicProfile": true,
-                    // "username": data.username,
-                    "data": {
-                        "imgMain": {
-                            objectPublic: true,
-                            "value": pic ? pic : data?.image
-                        },
-                        "webAddress": {
-                            objectPublic: true,
-                            "value": data.website === null ? null : data.website ?? null
-                        },
-                        "about": {
-                            objectPublic: true,
-                            "value": data.aboutme === null ? null : data.aboutme ?? null
-                        },
-                    }
-                }
-                editProfile.mutate(dataOb);
-            }
-        },
-    });
-
-    // watching variables
-    const website = watch('website');
-    const about = watch('aboutme'); 
-
-    const { isLoading, isError, refetch } = useQuery(['getUserDetails', userId], () => httpService.get(`${URLS.GET_USER_PRIVATE_PROFILE}`), {
-        onSuccess: (data) => {
-            console.log(data.data);
-            setUser(data.data);
-            setValue('firstName', data?.data?.firstName);
-            setValue('lastName', data?.data?.lastName);
-            setValue('username', data?.data?.username);
-            setValue('image', data?.data?.data?.imgMain?.value);
-            setValue('website', data?.data?.data?.webAddress.value === ' ' ? null : data?.data?.data?.webAddress.value === null ? null : data?.data?.data?.webAddress.value);
-            setValue('aboutme', data?.data?.data.about.value === ' ' ? null : data?.data?.data.about.value === null ? null : data?.data?.data.about.value);
-        },
-        onError: (error) => {
-            console.log(error);
-            toast({
-                title: 'Error',
-                description: 'An error occured while updating your profile',
-                status: 'error',
-                position: 'top-right',
-                isClosable: true,
-                duration: 3000,
-            });
-        },
-    });
-
-    const editProfile = useMutation({
-        mutationFn: (data: any) => httpService.put(`${URLS.UPDATE_PROFILE}`, data),
-        onSuccess: (data) => {
-            toast({
-                title: 'Success',
-                description: 'Your profile has been updated',
-                status: 'success',
-                position: 'top-right',
-                isClosable: true,
-                duration: 3000,
-            });
-            refetch()
-            queryClient.invalidateQueries(['getUserDetails'])
-        },
-        onError: (error: any) => {
-            toast({
-                title: 'Error',
-                description: 'An error occured while updating your profile',
-                status: 'error',
-                position: 'top-right',
-                isClosable: true,
-                duration: 3000,
-            });
-        }
-    })
-
-    React.useEffect(() => {
-        if (!loading) {
-            console.log(uploadedFile);
-
-            if (uploadedFile.length > 0) {
-                setPic(uploadedFile[0] as any);
-                // reset()
-            }
-        }
-    }, [uploadedFile, loading])
-
-
-    const handleChange = (files: FileList) => {
-        fileUploadHandler(files);
-    }
-
-    if (isLoading) {
-        return (
-            <VStack width='100%' height='100%' justifyContent={'center'} alignItems={'center'} bg={mainBackgroundColor}>
-                <Spinner />
-                <CustomText fontSize={'18px'}>Loading Details</CustomText>
-            </VStack>
-        )
-    }
-
-    return renderForm(
-        <VStack width={'100%'} height={'100%'} bg={mainBackgroundColor}>
-            <input ref={ref} onChange={(e) => handleChange(e.target.files as FileList)} hidden type='file' accept='image/*' />
-            <Box overflowY='auto' width={['100%']} height={'100vh'} paddingY='20px' paddingX={['20px', '0px']}>
-
-
-                <VStack width='100%' height={'100%'} alignItems={'center'}>
-
-
-                    <VStack width={['100%', '30%']} height='100%'>
-
-
-                        {/* HEADER */}
-                        <HStack width={'100%'} height={'50px'} justifyContent={'space-between'}>
-                            <ArrowLeft2 role='button' size={'30px'} color={bodyTextColor} onClick={() => router.back()} />
-                            <CustomText fontSize={'18px'}>Edit Profile</CustomText>
-                            <Box></Box>
-                        </HStack>
-
-                        <VStack flex='1' width={'100%'} alignItems={'center'} paddingBottom='20px' spacing={0}>
-
-                            {/* IMAGE */}
-                            <Box width='144px' height='144px' overflow={'hidden'} position={'relative'}>
-                                <Box width={'144px'} height={'144px'} overflow={'hidden'} >
-                                    {pic ?
-
-                                        <UserImage size={"144px"} data={user} rounded='50px' image={pic?.startsWith('https://') ? pic : IMAGE_URL + pic} /> :
-                                        values?.image ?
-                                        <UserImage size={"144px"} data={user} rounded='50px' image={values?.image?.startsWith('https://') ? values?.image : IMAGE_URL + values?.image} />:
-                                        <UserImage size={"144px"} data={user} rounded='50px' image={null} />
-                                    }
-                                    {/* <UserImage size={"144px"} data={user} rounded='50px' image={null} /> */}
-                                </Box>
-
-                                <Box onClick={() => ref.current?.click()} position={'absolute'} right={'0px'} bottom='0px' width='30px' height={'30px'} borderRadius={'15px'} bg='white' shadow='lg' display={'flex'} justifyContent={'center'} alignItems={'center'}>
-                                    {loading && <Spinner size='xs' color='blue' />}
-                                    {!loading && <Camera size='15px' variant='Bold' color='lightgrey' />}
-                                </Box>
-                            </Box>
-
-                            <VStack marginTop={'20px'} alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>FirstName</CustomText>
-                                <CustomInput name='firstName' value={values?.firstName ?? firstName} isPassword={false} type='text' placeholder='' />
-                            </VStack>
-
-                            <VStack marginTop={'20px'} alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>LastName</CustomText>
-                                <CustomInput name='lastName' value={values?.lastName ?? lastName} isPassword={false} type='text' placeholder='' />
-                            </VStack>
-
-                            <VStack marginTop={'20px'} alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>Username</CustomText>
-                                <CustomInput name='username' disable={true} isPassword={false} type='text' placeholder='' />
-                            </VStack>
-
-                            <VStack marginTop={'20px'} alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>Website</CustomText>
-                                <CustomInput name='website' isPassword={false} type='text' placeholder={website === null ? 'www.example.com' : ''} />
-                            </VStack>
-
-                            <VStack marginTop={'20px'} alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>About me</CustomText>
-                                <CustomInput name='aboutme' isPassword={false} type='text' placeholder={about === null ? 'A short description about me' : ''} />
-                            </VStack>
-
-                            <Link href='/dashboard/settings/info/personalinfo' style={{ width: '100%', marginTop: '20px' }}>
-                                <HStack width={'100%'} justifyContent={'space-between'}>
-                                    <CustomText color='brand.chasescrollButtonBlue'>Personal Information</CustomText>
-                                    <ArrowRight2 size={'25px'} color={THEME.COLORS.chasescrollButtonBlue} variant='Outline' />
-                                </HStack>
-                            </Link>
-
-                            <Button marginTop={'20px'} marginBottom='100px' width='100%' type='submit' isLoading={editProfile.isLoading} variant={'ghost'} borderWidth={'1px'} borderColor='brand.chasescrollButtonBlue' color='brand.chasescrollButtonBlue'>Save Changes</Button>
-
-                        </VStack>
-
-                    </VStack>
-
-
-                </VStack>
-
-
-            </Box>
-        </VStack>
-    )
+interface EditProfileValues {
+  firstName: string;
+  lastName: string;
+  username: string;
+  website: string;
+  aboutme: string;
+  image: string;
 }
 
-export default EditProfile
+const validationSchema = Yup.object({
+  firstName: Yup.string().trim().required("First name is required"),
+  lastName: Yup.string().trim().required("Last name is required"),
+  website: Yup.string().nullable(),
+  aboutme: Yup.string().nullable(),
+});
+
+export default function EditProfilePage() {
+  const [user, setUser] = React.useState<IUser | null>(null);
+  const [pic, setPic] = React.useState("");
+  const [showEmail, setShowEmail] = React.useState(false);
+
+  const { userId, firstName, lastName } = useDetails((state) => state);
+  const { uploadedFile, fileUploadHandler, loading } = AWSHook();
+  const queryClient = useQueryClient();
+  const fileRef = React.useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const toast = useToast();
+
+  const { bodyTextColor, headerTextColor, primaryColor, borderColor } =
+    useCustomTheme();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+
+  const [initialValues, setInitialValues] = React.useState<EditProfileValues>({
+    firstName: firstName ?? "",
+    lastName: lastName ?? "",
+    username: "",
+    website: "",
+    aboutme: "",
+    image: "",
+  });
+
+  const { isLoading, refetch } = useQuery(
+    ["getUserDetails", userId],
+    () => httpService.get(`${URLS.GET_USER_PRIVATE_PROFILE}`),
+    {
+      onSuccess: (res: any) => {
+        const u = res?.data;
+        setUser(u);
+        setShowEmail(Boolean(u?.showEmail));
+        setInitialValues({
+          firstName: u?.firstName ?? "",
+          lastName: u?.lastName ?? "",
+          username: u?.username ?? "",
+          image: u?.data?.imgMain?.value ?? "",
+          website:
+            u?.data?.webAddress?.value && u.data.webAddress.value !== " "
+              ? u.data.webAddress.value
+              : "",
+          aboutme:
+            u?.data?.about?.value && u.data.about.value !== " "
+              ? u.data.about.value
+              : "",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Could not load your profile details.",
+          status: "error",
+          position: "top-right",
+          isClosable: true,
+          duration: 3000,
+        });
+      },
+    }
+  );
+
+  const editProfile = useMutation({
+    mutationFn: (data: any) => httpService.put(`${URLS.UPDATE_PROFILE}`, data),
+    onSuccess: () => {
+      toast({
+        title: "Profile updated",
+        description: "Your profile changes have been saved.",
+        status: "success",
+        position: "top-right",
+        isClosable: true,
+        duration: 3000,
+      });
+      refetch();
+      queryClient.invalidateQueries(["getUserDetails"]);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "An error occurred while updating your profile.",
+        status: "error",
+        position: "top-right",
+        isClosable: true,
+        duration: 3000,
+      });
+    },
+  });
+
+  React.useEffect(() => {
+    if (!loading && uploadedFile.length > 0) {
+      const first = uploadedFile[0];
+      setPic(typeof first === "string" ? first : first?.url ?? "");
+    }
+  }, [uploadedFile, loading]);
+
+  const subtleBg = isDark ? "#1C1F26" : "#F8F9FC";
+  const cardBg = isDark ? "#181A20" : "#FFFFFF";
+
+  return (
+    <Box
+      w="full"
+      h="full"
+      overflowY="auto"
+      fontFamily="var(--font-raleway), Raleway, sans-serif"
+    >
+      <input
+        ref={fileRef}
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            fileUploadHandler(e.target.files);
+          }
+          e.target.value = "";
+        }}
+        hidden
+        type="file"
+        accept="image/*"
+      />
+
+      <LoadingAnimation loading={isLoading}>
+        <Formik<EditProfileValues>
+          enableReinitialize
+          initialValues={initialValues}
+          validationSchema={validationSchema}
+          onSubmit={(values) => {
+            if (loading) return;
+            editProfile.mutate({
+              firstName: values.firstName.trim(),
+              lastName: values.lastName.trim(),
+              showEmail,
+              publicProfile: true,
+              data: {
+                imgMain: {
+                  objectPublic: true,
+                  value: pic || values.image,
+                },
+                webAddress: {
+                  objectPublic: true,
+                  value: values.website.trim() || null,
+                },
+                about: {
+                  objectPublic: true,
+                  value: values.aboutme.trim() || null,
+                },
+              },
+            });
+          }}
+        >
+          {({ values, handleSubmit }) => {
+            const previewImage = pic
+              ? assetUrl(pic)
+              : values.image
+              ? assetUrl(values.image)
+              : null;
+
+            return (
+              <Form onSubmit={handleSubmit}>
+                <CustomFormShell
+                  title="Edit Profile"
+                  subtitle="Update your profile photo, display name, website, and bio."
+                  onBack={() => router.back()}
+                  maxW="620px"
+                >
+                  <VStack w="full" gap="5" alignItems="stretch">
+                    {/* Avatar Upload */}
+                    <VStack gap="2" pb="1">
+                      <Box
+                        role="button"
+                        tabIndex={0}
+                        pos="relative"
+                        cursor={loading ? "not-allowed" : "pointer"}
+                        onClick={() => !loading && fileRef.current?.click()}
+                      >
+                        <Box
+                          rounded="full"
+                          overflow="hidden"
+                          borderWidth="2.5px"
+                          borderColor={borderColor}
+                        >
+                          <UserImage
+                            size="112px"
+                            data={user}
+                            rounded="full"
+                            allrounded={true}
+                            image={previewImage}
+                          />
+                        </Box>
+                        <Flex
+                          pos="absolute"
+                          bottom="1"
+                          right="1"
+                          w="34px"
+                          h="34px"
+                          rounded="full"
+                          bg="#5D70F9"
+                          color="white"
+                          alignItems="center"
+                          justifyContent="center"
+                          borderWidth="2px"
+                          borderColor={cardBg}
+                          boxShadow="0 2px 8px rgba(0,0,0,0.2)"
+                        >
+                          {loading ? (
+                            <Spinner size="xs" color="white" />
+                          ) : (
+                            <Camera size={16} />
+                          )}
+                        </Flex>
+                      </Box>
+                      <Text fontSize="12px" color={bodyTextColor}>
+                        Tap photo to upload a new profile picture
+                      </Text>
+                    </VStack>
+
+                    <Flex flexDir={{ base: "column", sm: "row" }} gap="4">
+                      <CustomInput
+                        name="firstName"
+                        label="First Name *"
+                        placeholder="First name"
+                      />
+                      <CustomInput
+                        name="lastName"
+                        label="Last Name *"
+                        placeholder="Last name"
+                      />
+                    </Flex>
+
+                    <CustomInput
+                      name="username"
+                      label="Username"
+                      placeholder="Username"
+                      disabled
+                    />
+
+                    <CustomInput
+                      name="website"
+                      label="Website"
+                      placeholder="https://www.example.com"
+                    />
+
+                    <CustomInput
+                      name="aboutme"
+                      label="About Me"
+                      textarea
+                      rows={3}
+                      placeholder="A short bio about yourself"
+                    />
+
+                    {/* Quick Link to Personal Information */}
+                    <Link
+                      href="/dashboard/settings/info/personalinfo"
+                      style={{ width: "100%" }}
+                    >
+                      <HStack
+                        w="full"
+                        px="4"
+                        py="3"
+                        rounded="14px"
+                        bg={subtleBg}
+                        borderWidth="1px"
+                        borderColor={borderColor}
+                        justifyContent="space-between"
+                        _hover={{ borderColor: primaryColor }}
+                        transition="border-color 0.15s ease"
+                      >
+                        <HStack gap="3">
+                          <Flex
+                            w="34px"
+                            h="34px"
+                            rounded="10px"
+                            bg={isDark ? "rgba(93,112,249,0.18)" : "#EEF0FF"}
+                            color={primaryColor}
+                            alignItems="center"
+                            justifyContent="center"
+                          >
+                            <UserCog size={16} />
+                          </Flex>
+                          <Box>
+                            <Text
+                              fontSize="13.5px"
+                              fontWeight="700"
+                              color={headerTextColor}
+                            >
+                              Personal Information
+                            </Text>
+                            <Text fontSize="12px" color={bodyTextColor}>
+                              Email, phone number, gender, and birthday
+                            </Text>
+                          </Box>
+                        </HStack>
+                        <ChevronRight size={17} color={bodyTextColor} />
+                      </HStack>
+                    </Link>
+
+                    <CustomButton
+                      type="submit"
+                      text="Save Changes"
+                      width="full"
+                      height="46px"
+                      isLoading={editProfile.isLoading}
+                      isDisabled={loading}
+                    />
+                  </VStack>
+                </CustomFormShell>
+              </Form>
+            );
+          }}
+        </Formik>
+      </LoadingAnimation>
+    </Box>
+  );
+}

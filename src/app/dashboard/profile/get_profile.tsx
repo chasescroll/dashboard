@@ -1,6 +1,5 @@
-import ProfileComponent from '@/components/profile_component'
+import ProfileComponent from '@/features/profile/components'
 import { Box } from '@chakra-ui/react'
-import React from 'react'
 
 interface Props {
     profile_index: any

@@ -1,12 +1,13 @@
 "use client"
-import CreateEventHeader from '@/components/create_event_component/create_event_header'
-import EventInformation from '@/components/create_event_component/event_information'
-import EventTheme from '@/components/create_event_component/event_theme'
-import EventTicket from '@/components/create_event_component/event_ticket'
-import useEventStore from '@/global-state/useCreateEventState'
-import {Box, Flex, useColorMode} from '@chakra-ui/react'
-import React, { useState } from 'react'
-import useCustomTheme from "@/hooks/useTheme";
+import CreateEventHeader from '@/features/createEvent/components/create_event_header'
+import EventInformation from '@/features/createEvent/components/event_information'
+import EventTheme from '@/features/createEvent/components/event_theme'
+import EventTicket from '@/features/createEvent/components/event_ticket'
+import useEventStore from '@/store/useCreateEventState'
+import { Box,Flex } from '@chakra-ui/react'
+import { useColorMode } from '@/lib/chakraCompat'
+import React from 'react'
+import useCustomTheme from "@/hooks/useTheme"
 
 interface Props { }
 

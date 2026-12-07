@@ -1,8 +1,6 @@
-import DonationDetails from '@/components/donation/donationDetails'
-import { IMAGE_URL } from '@/services/urls'
-import { Flex } from '@chakra-ui/react'
+import DonationDetails from '@/features/fundraising/components/donationDetails'
+import { IMAGE_URL } from '@/constants/urls'
 import { Metadata } from 'next'
-import React from 'react'
 
 type Props = {
     params: Promise<{ slug: string }>

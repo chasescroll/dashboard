@@ -1,11 +1,11 @@
 'use client'
-import SelectEventPage from '@/components/event_component/select_event_page'
-import CreateEventBtn from '@/components/sharedComponent/create_event_btn'
-import { Box, Flex, useColorMode } from '@chakra-ui/react'
-import { usePathname, useRouter } from 'next/navigation'
-import React, { ReactNode } from 'react'
+import SelectEventPage from '@/features/events/components/browse/select_event_page';
+import { Flex } from '@chakra-ui/react';
+import { useColorMode } from '@/lib/chakraCompat';
+import { usePathname,useRouter } from 'next/navigation';
+import { ReactNode } from 'react';
 import useCustomTheme from "@/hooks/useTheme";
-import EventCategory from '@/components/event_component/event_category'
+import EventCategory from '@/features/events/components/browse/event_category';
 
 function Layout({ children }: {
     children: ReactNode

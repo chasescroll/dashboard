@@ -1,6 +1,5 @@
-import NotificationPage from '@/components/notification/NotificationsPage'
-import { Flex, Text } from '@chakra-ui/react'
-import React from 'react'
+import NotificationPage from '@/features/notifications/components/NotificationsPage'
+import { Flex,Text } from '@chakra-ui/react'
 
 function Notifications() {
   return (

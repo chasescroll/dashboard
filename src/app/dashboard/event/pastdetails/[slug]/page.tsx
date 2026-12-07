@@ -1,8 +1,8 @@
 // import { Metadata } from "next"
-import GetEventData from "../get_event_data" 
-import type { Metadata } from 'next' 
-import { IMAGE_URL } from "@/services/urls"
-// import { URLS } from "@/services/urls"
+import GetEventData from "../get_event_data"
+import type { Metadata } from 'next'
+import { IMAGE_URL } from "@/constants/urls"
+// import { URLS } from "@/constants/urls"
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -38,7 +38,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       title: product?.content?.length > 0 ? product?.content[0]?.eventName : "",
       description: product?.content?.length > 0 ? product?.content[0]?.eventDescription : "",
       images: [{
-        url: IMAGE_URL + product?.content?.length > 0 ? product?.content[0]?. currentPicUrl : "",
+        url: product?.content?.length > 0 ? IMAGE_URL + product?.content[0]?.currentPicUrl : "",
       }],
     },
   }

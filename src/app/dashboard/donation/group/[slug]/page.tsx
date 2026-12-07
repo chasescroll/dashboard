@@ -1,6 +1,5 @@
-import DonationGroupDetails from '@/components/donation/donationGroupDetails'
+import DonationGroupDetails from '@/features/fundraising/components/donationGroupDetails'
 import { Flex } from '@chakra-ui/react'
-import React from 'react'
 
 type Props = {
     params: Promise<{ slug: string }>

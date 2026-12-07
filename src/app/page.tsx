@@ -1,5 +1,5 @@
 
-import { Flex, Image } from "@chakra-ui/react";
+import { Flex,Image } from "@chakra-ui/react";
 
 export default function Home() {
   return (

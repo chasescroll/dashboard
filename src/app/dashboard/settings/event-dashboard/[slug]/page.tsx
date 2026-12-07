@@ -1,9 +1,9 @@
 "use client";
 import { use } from "react";
-import DashboardDetail from "@/components/settings_component/event_dashboard_component/dashboard_detail"
+import DashboardDetail from "@/features/settings/components/event_dashboard_component/dashboard_detail";
 import useCustomTheme from "@/hooks/useTheme";
-import { Box, useColorMode } from "@chakra-ui/react"
-
+import { Box } from "@chakra-ui/react";
+import { useColorMode } from "@/lib/chakraCompat";
 export default function EventDetailsPage(props: { params: Promise<{ slug: string }> }) {
   const params = use(props.params);
 

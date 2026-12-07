@@ -1,8 +1,9 @@
 'use client'
-import { CancelIcon } from '@/components/svg'
-import {Box, Flex, Image, Link, Text, useColorMode} from '@chakra-ui/react'
-import React, { ReactNode } from 'react'
-import { BsChevronLeft } from 'react-icons/bs'
+import { EXTERNAL_LINKS } from "@/constants/urls";
+import { Box,Flex,Image,Link,Text } from '@chakra-ui/react';
+import { useColorMode } from '@/lib/chakraCompat';
+import { ReactNode } from 'react';
+import { BsChevronLeft } from 'react-icons/bs';
 import useCustomTheme from "@/hooks/useTheme";
 
 function Layout({ children }: {
@@ -33,7 +34,7 @@ function Layout({ children }: {
             <Box width={"full"} display={["block", "block", "block", "block", "none"]} position={"relative"} overflowY={"auto"} bg={mainBackgroundColor} >
                 <Box width={"full"} top={"0px"} zIndex={"50"} py={"2"} position={"sticky"} bg={mainBackgroundColor} >
                     <Flex height={"30px"} width={"full"} alignItems={"center"} justifyContent={"center"} position={"relative"} >
-                        <Link href={'/dashboard/event'} display={"flex"} px={"3"} height={"full"} left={"0px"} justifyContent={"center"} alignItems={"center"} position={"absolute"} zIndex={"10"} >
+                        <Link href={EXTERNAL_LINKS.EVENT_PAGE_LIST()} display={"flex"} px={"3"} height={"full"} left={"0px"} justifyContent={"center"} alignItems={"center"} position={"absolute"} zIndex={"10"} >
                             <BsChevronLeft size={"25px"} />
                         </Link>
                         <Text fontWeight={"bold"} fontSize={"20px"} color={bodyTextColor} >Create Fundraising</Text>

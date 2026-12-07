@@ -1,11 +1,11 @@
 
-import { URLS } from "@/services/urls";
-import httpService from "@/utils/httpService";
+import { URLS } from "@/constants/urls";
+import httpService from "@/lib/httpService";
 import { useState } from "react";
-import { useMutation, useQuery } from "react-query"; 
-import { useToast } from "@chakra-ui/react";
-import { INotification } from "@/models/Notifications";
-import { PaginatedResponse } from "@/models/PaginatedResponse";
+import { useMutation,useQuery } from "@/lib/queryCompat";
+import { useToast } from "@/lib/chakraCompat";
+import { INotification } from "@/types/notifications";
+import { PaginatedResponse } from "@/types/paginatedResponse";
 
 const useNotificationHook = () => {
 

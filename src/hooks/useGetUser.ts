@@ -1,9 +1,8 @@
-import { useDetails } from "@/global-state/useUserDetails";
-import { IUser } from "@/models/User";
-import { LANDINGPAGE_URL, URLS } from "@/services/urls";
-import httpService from "@/utils/httpService";
-import React, { useEffect, useState } from "react";
-import { useQuery } from "react-query";
+import { useDetails } from "@/store/useUserDetails";
+import { URLS } from "@/constants/urls";
+import httpService from "@/lib/httpService";
+import { useEffect,useState } from "react";
+import { useQuery } from "@/lib/queryCompat";
 
 const useGetUser = () => {
 

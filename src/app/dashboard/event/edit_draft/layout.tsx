@@ -1,7 +1,8 @@
 "use client";
 import useCustomTheme from "@/hooks/useTheme";
-import { Box, Flex, Image, Link, Text, useColorMode } from "@chakra-ui/react";
-import React, { ReactNode } from "react";
+import { Box,Flex,Image,Link,Text } from "@chakra-ui/react";
+import { useColorMode } from "@/lib/chakraCompat";
+import { ReactNode } from "react";
 import { BsChevronLeft } from "react-icons/bs";
 
 function Layout({ children }: { children: ReactNode }) {

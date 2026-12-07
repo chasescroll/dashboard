@@ -1,5 +1,5 @@
 'use client'
-import EventComponent from '@/components/event_component';  
+import EventComponent from '@/features/events/components/browse';
 
 function Events() {  
 

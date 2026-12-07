@@ -1,6 +1,5 @@
-import { CancelIcon } from '@/components/svg'
-import { Box, Flex, Image, Link, Text } from '@chakra-ui/react'
-import React, { ReactNode } from 'react'
+import { Box,Flex,Image,Link,Text } from '@chakra-ui/react'
+import { ReactNode } from 'react'
 import { BsChevronLeft } from 'react-icons/bs'
 
 function Layout({ children }: {

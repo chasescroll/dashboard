@@ -1,71 +1,123 @@
-"use client"
-import ExploreEventCard from '@/components/sharedComponent/event_card'
-import NewEventCard from '@/components/sharedComponent/event_card/newEventCard'
-import LoadingAnimation from '@/components/sharedComponent/loading_animation'
-import { useDetails } from '@/global-state/useUserDetails'
-import InfiniteScrollerComponent from '@/hooks/infiniteScrollerComponent'
-import useGetUser from '@/hooks/useGetUser'
-import useCustomTheme from '@/hooks/useTheme'
-import { URLS } from '@/services/urls'
-import { Box, Flex, HStack, Text, useColorMode } from '@chakra-ui/react'
-import { useRouter } from 'next/navigation'
-import React from 'react'
-import { BsChevronLeft } from 'react-icons/bs'
+"use client";
 
-interface Props {}
+import React, { useMemo } from "react";
+import { Box, Flex, Grid, Text, VStack } from "@chakra-ui/react";
+import { ArrowLeft, CalendarDays } from "lucide-react";
+import { useRouter } from "next/navigation";
+import EventCard from "@/features/events/components/eventCard";
+import LoadingAnimation from "@/components/shared/loadingAnimation";
+import InfiniteScrollerComponent from "@/hooks/useInfiniteScroller";
+import useGetUser from "@/hooks/useGetUser";
+import useCustomTheme from "@/hooks/useTheme";
+import { useColorMode } from "@/components/ui/color-mode";
+import { URLS } from "@/constants/urls";
 
-function EventDashboard(props: Props) {
-    const {} = props
+export default function EventDashboardPage() {
+  const { bodyTextColor, headerTextColor, primaryColor, borderColor } =
+    useCustomTheme();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+  const router = useRouter();
 
-    const {
-        bodyTextColor,
-        primaryColor,
-        secondaryBackgroundColor,
-        mainBackgroundColor,
-        borderColor,
-        headerTextColor
-    } = useCustomTheme();
-    const { colorMode, toggleColorMode } = useColorMode();
-  
-    // const { userId: user_index } = useDetails((state) => state);
-    const { user } = useGetUser()
-    const { results, isLoading, ref, isRefetching } = InfiniteScrollerComponent({ url: URLS.All_EVENT+"?createdBy="+user?.userId+"&myEvents=true", limit: 10, filter: "id" })
-    const router = useRouter();
+  const { user } = useGetUser();
+  const userId = user?.userId;
 
-    return (
-        <Box height={"auto"} display={"flex"} width={"full"} overflowY={"auto"} justifyContent={"center"} position={"relative"} bg={mainBackgroundColor}  > 
-            <Box width={["full", "full", "60%"]} px={"6"} py={"10"} position={"relative"} >
-                <Flex alignItems={"center"} gap={"4"} width={"full"} justifyContent={"center"} paddingBottom={"6"}> 
-                    <Box onClick={()=> router.back()} as='button' position={"absolute"} zIndex={"10"} left={"0px"} width={"fit-content"} >
-                        <BsChevronLeft color={bodyTextColor} size={"25px"} />
-                    </Box>
-                    <Text textAlign={"center"} fontSize={"2xl"} fontWeight={"bold"} >Events Dash Board</Text>
-                </Flex>
-                <Box width={"full"}  >
-                    <LoadingAnimation loading={isLoading} refeching={isRefetching} length={results?.length} >
-                        <Flex gap={"4"} flexDirection={"column"} >
-                            {results?.map((event: any, i: number) => {
-                                if (results.length === i + 1) {
-                                    return (
-                                        <Box key={event?.userId} width={"full"} ref={ref} >
-                                            <NewEventCard {...event} />
-                                        </Box>
-                                    )
-                                } else {
-                                    return (
-                                        <Box key={event?.userId} width={"full"}  >
-                                            <NewEventCard {...event} />
-                                        </Box>
-                                    )
-                                }
-                            })}
-                        </Flex>
-                    </LoadingAnimation>
-                </Box>
+  const paramsObj = useMemo(
+    () => (userId ? { createdBy: userId, myEvents: true } : {}),
+    [userId]
+  );
+
+  const { results, isLoading, ref, isRefetching } = InfiniteScrollerComponent({
+    url: URLS.All_EVENT,
+    paramsObj,
+    limit: 12,
+    filter: "id",
+    name: `settings-event-dashboard-${userId ?? ""}`,
+    enable: Boolean(userId),
+  });
+
+  const cardBg = isDark ? "#181A20" : "#FFFFFF";
+
+  return (
+    <Box
+      w="full"
+      h="full"
+      overflowY="auto"
+      px={{ base: "4", md: "6" }}
+      py={{ base: "5", md: "7" }}
+      fontFamily="var(--font-raleway), Raleway, sans-serif"
+    >
+      <VStack w="full" maxW="1200px" mx="auto" gap="6" alignItems="stretch" pb="12">
+        {/* Header */}
+        <Flex alignItems="center" justifyContent="space-between" gap="4">
+          <Flex alignItems="center" gap="3.5">
+            <Flex
+              as="button"
+              w="40px"
+              h="40px"
+              rounded="full"
+              bg={cardBg}
+              borderWidth="1px"
+              borderColor={borderColor}
+              color={headerTextColor}
+              alignItems="center"
+              justifyContent="center"
+              cursor="pointer"
+              _hover={{ borderColor: primaryColor, color: primaryColor }}
+              onClick={() => router.push("/dashboard/settings")}
+            >
+              <ArrowLeft size={18} />
+            </Flex>
+            <Box>
+              <Text fontSize="22px" fontWeight="800" color={headerTextColor} lineHeight="1.2">
+                Event Dashboard
+              </Text>
+              <Text fontSize="13.5px" color={bodyTextColor}>
+                Select an event to manage tickets, attendees, refunds, and donations.
+              </Text>
             </Box>
-        </Box>
-    )
+          </Flex>
+        </Flex>
+
+        {/* Events Grid using Profile EventCard */}
+        <LoadingAnimation
+          loading={isLoading}
+          refeching={isRefetching}
+          length={results?.length}
+          emptyIcon={<CalendarDays size={24} />}
+          emptyTitle="No events yet"
+          emptyDescription="Events you organize will appear here for management and analytics."
+        >
+          <Grid
+            w="full"
+            templateColumns={{
+              base: "repeat(1, 1fr)",
+              sm: "repeat(2, 1fr)",
+              lg: "repeat(3, 1fr)",
+              xl: "repeat(4, 1fr)",
+            }}
+            gap="5"
+          >
+            {(results || []).map((event: any, i: number) => {
+              const isLast = i === results.length - 1;
+              return (
+                <Box
+                  key={event?.id ?? i.toString()}
+                  w="full"
+                  ref={isLast ? ref : undefined}
+                >
+                  <EventCard
+                    event={event}
+                    onCardClick={() =>
+                      router.push(`/dashboard/settings/event-dashboard/${event?.id}`)
+                    }
+                  />
+                </Box>
+              );
+            })}
+          </Grid>
+        </LoadingAnimation>
+      </VStack>
+    </Box>
+  );
 }
-
-export default EventDashboard 
-

@@ -1,9 +1,9 @@
 "use client"
-import useCustomTheme from '@/hooks/useTheme'
-import { Flex, useColorMode } from '@chakra-ui/react'
-import { useRouter } from 'next/navigation'
-import React from 'react'
-import { IoIosArrowBack } from 'react-icons/io'
+import useCustomTheme from '@/hooks/useTheme';
+import { Flex } from '@chakra-ui/react';
+import { useColorMode } from '@/lib/chakraCompat';
+import { useRouter } from 'next/navigation';
+import { IoIosArrowBack } from 'react-icons/io';
 
 interface Props { }
 

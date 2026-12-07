@@ -1,217 +1,248 @@
-'use client'
-import { Modal, ModalOverlay, ModalContent, ModalBody, useToast, Box, HStack, VStack, Switch, Image, Button } from '@chakra-ui/react';
-import React, { useRef } from 'react'
-import { FiFolderPlus, FiX } from 'react-icons/fi';
-import CustomText from '@/components/general/Text';
-import { useForm } from '@/hooks/useForm';
-import { communitySchema, groupChatSchema } from '@/services/validations';
-import { CustomInput } from '@/components/Form/CustomInput';
-import { useMutation, useQueryClient } from 'react-query';
-import httpService from '@/utils/httpService';
-import { URLS } from '@/services/urls';
-import { useDetails } from '@/global-state/useUserDetails';
-import { useRouter } from 'next/navigation'
-import { IUser } from '@/models/User';
-import GetUserModal from '@/components/modals/chat/GetUserModal';
+"use client";
 
-function CreateChat() {
-    const [file, setFile] = React.useState<File | null>(null);
-    const [description, setDescription] = React.useState('');
-    const [user, setUsers] = React.useState<IUser[]>([])
-    const [url, setUrl] = React.useState('');
-    const [isPublic, setIsPublic] = React.useState(true);
-    const obj = React.useRef<{ name: string, description: string } | null>(null);
-    const [ids, setIds] = React.useState<string[]>([]);
-    const [showModal, setShowModal] = React.useState(false);
+import React, { useRef, useState } from "react";
+import { Box, Flex, Image, Text, VStack } from "@chakra-ui/react";
+import { Form, Formik } from "formik";
+import * as Yup from "yup";
+import { UploadCloud, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/lib/chakraCompat";
+import { useMutation, useQueryClient } from "@/lib/queryCompat";
+import httpService from "@/lib/httpService";
+import { URLS } from "@/constants/urls";
+import { useDetails } from "@/store/useUserDetails";
+import useCustomTheme from "@/hooks/useTheme";
+import GetUserModal from "@/features/modals/components/chat/GetUserModal";
+import {
+  CustomButton,
+  CustomFormShell,
+  CustomInput,
+} from "@/components/custom";
 
-    const { userId, email, } = useDetails((state) => state);
-    const queryClient = useQueryClient();
-    let fileReader = React.useRef<FileReader|null>(null);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const toast = useToast();
-    const router = useRouter();
+const validationSchema = Yup.object({
+  name: Yup.string().trim().required("Group name is required"),
+  description: Yup.string().max(150, "Keep description under 150 characters"),
+});
 
-    React.useEffect(() => {
-        fileReader.current = new FileReader();
-    }, []);
+export default function CreateChat() {
+  const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [ids, setIds] = useState<string[]>([]);
+  const [showModal, setShowModal] = useState(false);
+  const pendingValues = useRef<{ name: string; description: string } | null>(null);
 
-    // mutations
-    const createCommunity = useMutation({
-        mutationFn: (data: any) => httpService.post(`${URLS.CHAT_MESSGAE}`, data),
-        onSuccess: (data) => {
-            queryClient.invalidateQueries(['getMyCommunities']);
+  const { userId } = useDetails((state) => state);
+  const queryClient = useQueryClient();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const toast = useToast();
+  const router = useRouter();
+  const { bodyTextColor, headerTextColor, primaryColor, borderColor, secondaryBackgroundColor } =
+    useCustomTheme();
+
+  const createGroupChat = useMutation({
+    mutationFn: (data: any) => httpService.post(`${URLS.CHAT_MESSGAE}`, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["getMyCommunities"]);
+      queryClient.invalidateQueries(["getChats"]);
+      toast({
+        title: "Group created",
+        description: "Your group chat has been created.",
+        isClosable: true,
+        position: "top-right",
+        duration: 4000,
+        status: "success",
+      });
+      setPreviewUrl("");
+      setFile(null);
+      setIds([]);
+      router.back();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "An error occurred while creating the group chat.",
+        isClosable: true,
+        position: "top-right",
+        duration: 4000,
+        status: "error",
+      });
+    },
+  });
+
+  const uploadImage = useMutation({
+    mutationFn: (data: FormData) =>
+      httpService.post(`${URLS.UPLOAD_IMAGE}/${userId}`, data),
+    onSuccess: (res: any) => {
+      createGroupChat.mutate({
+        image: res?.data?.fileName,
+        name: pendingValues.current?.name,
+        type: "GROUP",
+        typeID: userId,
+        users: ids,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "An error occurred while uploading the image.",
+        isClosable: true,
+        position: "top-right",
+        duration: 4000,
+        status: "error",
+      });
+    },
+  });
+
+  const handleFilePicked = (files: FileList | null) => {
+    const image = files?.[0];
+    if (!image) return;
+    if (!image.type.startsWith("image")) {
+      toast({
+        title: "Warning",
+        description: "Please select an image file.",
+        position: "top-right",
+        isClosable: true,
+        status: "warning",
+        duration: 4000,
+      });
+      return;
+    }
+    setFile(image);
+    const reader = new FileReader();
+    reader.onload = () => setPreviewUrl(String(reader.result || ""));
+    reader.readAsDataURL(image);
+  };
+
+  const handlePick = (id: string) => {
+    setIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  return (
+    <Box w="full" h="full" overflowY="auto" fontFamily="var(--font-raleway), Raleway, sans-serif">
+      <GetUserModal
+        userIds={ids}
+        addID={handlePick}
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+      />
+
+      <input
+        hidden
+        type="file"
+        accept="image/*"
+        ref={inputRef}
+        onChange={(e) => {
+          handleFilePicked(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      <Formik
+        initialValues={{ name: "", description: "" }}
+        validationSchema={validationSchema}
+        onSubmit={(values) => {
+          if (!file || !previewUrl) {
             toast({
-                title: 'success',
-                description: 'Group created',
-                isClosable: true,
-                position: 'top-right',
-                duration: 5000,
-                status: 'success',
-            });
-            setUrl('');
-            setFile(null);
-            setIds([]);
-            queryClient.invalidateQueries(['getChats'])
-            router.back()
-        },
-        onError: (error) => {
-            toast({
-                title: 'Error',
-                description: 'An error occured while trying to create a community',
-                isClosable: true,
-                position: 'top-right',
-                duration: 5000,
-                status: 'error',
-            });
-        }
-    })
-    const uploadImage = useMutation({
-        mutationFn: (data: FormData) => httpService.post(`${URLS.UPLOAD_IMAGE}/${userId}`, data),
-        onSuccess: (data) => {
-            const dataa = {
-                "image": data.data.fileName,
-                "name": obj?.current?.name,
-                "type": "GROUP",
-                "typeID": userId,
-                "users": ids,
-              }
-            console.log(dataa);
-            createCommunity.mutate(dataa);
-        },
-        onError: () => {
-            toast({
-                title: 'Error',
-                description: 'An error occured while trying to upload image',
-                isClosable: true,
-                position: 'top-right',
-                duration: 5000,
-                status: 'error',
-            });
-        },
-    });
-
-    const { renderForm } = useForm({
-        defaultValues: {
-            name: '',
-        },
-        validationSchema: groupChatSchema,
-        submit(data) {
-            handleSubmit(data);
-        },
-    });
-
-
-
-    React.useEffect(() => {
-        if(fileReader !== null) {
-            (fileReader.current as FileReader).onload = () => {
-                setUrl(fileReader?.current?.result as string);
-                console.log(`URL -> ${fileReader?.current?.result}`)
-            }
-        }
-    }, [fileReader])
-
-    // functitons
-    const handleFilePicked = (file: FileList) => {
-        const image = file[0];
-        console.log(file);
-        if (!image.type.startsWith('image')) {
-            toast({
-                title: 'Warning',
-                description: 'You can only pick an image',
-                position: 'top-right',
-                isClosable: true,
-                status: 'warning',
-                duration: 5000,
+              title: "Warning",
+              description: "Please upload a group image.",
+              isClosable: true,
+              position: "top-right",
+              duration: 4000,
+              status: "warning",
             });
             return;
-        }
-        setFile(image);
-        fileReader?.current?.readAsDataURL(image);
-    }
-
-    const handleSubmit = (data: any) => {
-        const dd = data;
-        console.log(data);
-        if (url === '') {
-            toast({
-                title: 'warning',
-                description: 'You must select an image',
-                isClosable: true,
-                position: 'top-right',
-                duration: 5000,
-                status: 'warning',
-            });
-            return
-        }
-        obj.current = data;
-        const formData = new FormData();
-        formData.append('file', file as any);
-        uploadImage.mutate(formData);
-    }
-
-    const handlePick = (id: string) => {
-        if (ids.includes(id)) {
-            setIds(prev => prev.filter((item) => item !== id))
-        } else {
-            setIds(prev => [...prev, id]);
-        }
-    }
-    return renderForm(
-        <VStack width='100%' height='100%' overflow={'hidden'} padding={['20px', '0px']} >
-
-            {/* MODAL */}
-            <GetUserModal userIds={ids} addID={handlePick} isOpen={showModal} onClose={() => setShowModal(false)} />
-
-            <VStack width={['100%', '40%']}>
-
-                <input hidden type='file' accept='image/*' ref={inputRef as any} onChange={(e) => handleFilePicked(e.target.files as FileList)} />
-                <HStack width='100%' height={'60px'} justifyContent={'flex-start'} alignItems={'center'}>
-                    <FiX fontSize={'25px'} onClick={() => router.back()} />
-                </HStack>
-
-                <Box cursor={'pointer'} onClick={() => inputRef.current?.click()} width='100%' height="200px" borderWidth='2px' borderColor='grey' borderRadius={'20px'} borderStyle={'dashed'} overflow={'hidden'} bg='whitesmoke' >
-                    {url === '' && file === null && (
-                        <VStack width='100%' height='100%' justifyContent={'center'} alignItems={'center'}>
-                            <Image src='/assets/svg/folder-cloud.svg' alt='icon' width={50} height={50} />
-                            <CustomText color='white' fontSize={'md'}>Upload image here</CustomText>
-                        </VStack>
-                    )}
-                    {
-                        url !== '' && file !== null && (
-                            <Image src={url} alt='image' objectFit={'cover'} style={{ width: '100%', height: '100%' }} />
-                        )
-                    }
+          }
+          pendingValues.current = values;
+          const formData = new FormData();
+          formData.append("file", file);
+          uploadImage.mutate(formData);
+        }}
+      >
+        {({ handleSubmit }) => (
+          <Form onSubmit={handleSubmit}>
+            <CustomFormShell
+              title="Create Group Chat"
+              subtitle="Set a group photo, name, and invite members."
+              onBack={() => router.back()}
+              maxW="580px"
+            >
+              <VStack w="full" gap="5" alignItems="stretch">
+                <Box
+                  role="button"
+                  tabIndex={0}
+                  cursor="pointer"
+                  onClick={() => inputRef.current?.click()}
+                  w="full"
+                  h="190px"
+                  borderWidth="2px"
+                  borderColor={borderColor}
+                  borderStyle="dashed"
+                  rounded="18px"
+                  overflow="hidden"
+                  bg={secondaryBackgroundColor}
+                >
+                  {previewUrl ? (
+                    <Image src={previewUrl} alt="Group preview" w="full" h="full" objectFit="cover" />
+                  ) : (
+                    <VStack w="full" h="full" justifyContent="center" alignItems="center" gap="2">
+                      <UploadCloud size={36} color={primaryColor} />
+                      <Text fontSize="14px" fontWeight="600" color={headerTextColor}>
+                        Upload group image
+                      </Text>
+                    </VStack>
+                  )}
                 </Box>
 
-                <VStack marginY={'20px'} width='100%' spacing={5} >
-                    <CustomInput name='name' placeholder='Group name' type='text' isPassword={false} />
-                    <VStack width='100%'>
-                        <textarea value={description} onChange={(e) => setDescription(e.target.value)} style={{
-                            width: '100%', height: 'auto', backgroundColor: 'transparent',
-                            outline: 'none', resize: 'none', borderWidth: '1px', borderColor: 'lightgrey',
-                            borderRadius: '8px', padding: '10px'
-                            }} placeholder={`Group Descriptioon`} />
-                            <CustomText>{description.length}/50</CustomText>
-                    </VStack>
-                </VStack>
+                <CustomInput name="name" label="Group Name *" placeholder="Enter group name" />
 
-                <Box width='100%' minHeight={'50px'} maxHeight={'260px'} borderWidth={'1px'} borderColor={'brand.chasescrollButtonBlue'} borderRadius={'10px'} position={'relative'}>
-                    <VStack alignItems={'center'} justifyContent={'center'} width={'100%'} height='100%'>
-                        { ids.length < 1 && <CustomText>No member selected</CustomText>}
-                        { ids.length > 0 && <CustomText>{ids.length} members selected</CustomText>}
-                    </VStack>
-                    <VStack bg='white' justifyContent={'center'} position={'absolute'} top='-20px' left={'20px'} width='150px' height={'20px'}>
-                        <CustomText onClick={() => setShowModal(true)} fontFamily={'DM-Bold'} fontSize={'16px'} color='brand.chasescrollButtonBlue' cursor={'pointer'}>Select Member</CustomText>
-                    </VStack>
-                </Box>
+                <CustomInput
+                  name="description"
+                  label="Group Description"
+                  textarea
+                  rows={3}
+                  placeholder="Optional short description"
+                />
 
-                <Button type='submit' marginTop={'20px'} variant={'solid'} bg={'brand.chasescrollButtonBlue'} isLoading={uploadImage.isLoading || createCommunity.isLoading} width='100%' borderRadius={'10px'} color='white' > Submit</Button>
+                <Flex
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setShowModal(true)}
+                  w="full"
+                  p="4"
+                  rounded="14px"
+                  borderWidth="1px"
+                  borderColor={borderColor}
+                  bg={secondaryBackgroundColor}
+                  alignItems="center"
+                  justifyContent="space-between"
+                  cursor="pointer"
+                  _hover={{ borderColor: primaryColor }}
+                >
+                  <Flex alignItems="center" gap="3">
+                    <Users size={18} color={primaryColor} />
+                    <Text fontSize="14px" fontWeight="600" color={headerTextColor}>
+                      {ids.length > 0 ? `${ids.length} member(s) selected` : "Select members"}
+                    </Text>
+                  </Flex>
+                  <Text fontSize="13px" fontWeight="700" color={primaryColor}>
+                    Choose
+                  </Text>
+                </Flex>
 
-            G</VStack>
-
-        </VStack>
-    )
+                <CustomButton
+                  type="submit"
+                  text="Create Group"
+                  width="full"
+                  height="46px"
+                  isLoading={uploadImage.isLoading || createGroupChat.isLoading}
+                />
+              </VStack>
+            </CustomFormShell>
+          </Form>
+        )}
+      </Formik>
+    </Box>
+  );
 }
-
-export default CreateChat;

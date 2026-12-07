@@ -1,275 +1,225 @@
-'use client';
-import { Box, Button, Checkbox, HStack, Select, Spinner, Switch, Text, VStack, useColorMode, useToast } from '@chakra-ui/react'
-import React, { useEffect } from 'react'
-import { ArrowLeft2 } from 'iconsax-react'
-import CustomText from '@/components/general/Text'
-import { useForm } from '@/hooks/useForm'
-import { editPersonalInfoSchema, editProfileSchema } from '@/services/validations'
-import { CustomInput } from '@/components/Form/CustomInput'
-import { useDetails } from '@/global-state/useUserDetails';
-import { IUser } from '@/models/User';
-import { useMutation, useQuery } from 'react-query';
-import httpService from '@/utils/httpService';
-import { URLS } from '@/services/urls';
-import { CustomSelect } from '@/components/Form/CustomSelect';
-import { useRouter } from 'next/navigation'
-import PhoneInput from 'react-phone-input-2'
-import 'react-phone-input-2/lib/style.css' 
-import useCustomTheme from '@/hooks/useTheme';
+"use client";
 
+import React from "react";
+import { Box, Text, VStack } from "@chakra-ui/react";
+import { Form, Formik } from "formik";
+import * as Yup from "yup";
+import { useRouter } from "next/navigation";
+import PhoneInput from "react-phone-input-2";
+import "react-phone-input-2/lib/style.css";
+import { useToast } from "@/lib/chakraCompat";
+import { useColorMode } from "@/components/ui/color-mode";
+import { useDetails } from "@/store/useUserDetails";
+import { useMutation, useQuery } from "@/lib/queryCompat";
+import httpService from "@/lib/httpService";
+import { URLS } from "@/constants/urls";
+import useCustomTheme from "@/hooks/useTheme";
+import LoadingAnimation from "@/components/shared/loadingAnimation";
+import {
+  CustomButton,
+  CustomFormShell,
+  CustomInput,
+  CustomSelect,
+  CustomSwitch,
+} from "@/components/custom";
 
-function EditProfile() {
-
-    const [user, setUser] = React.useState<IUser | null>(null);
-    const [showEmail, setShowEmail] = React.useState(false);
-    const { userId, firstName, lastName, username } = useDetails((state) => state);
-    const [month, setmonth] = React.useState('');
-    const [day, setday] = React.useState('');
-    const [year, setyear] = React.useState('');
-
-    const toast = useToast();
-    const router = useRouter();
-
-    const {
-        bodyTextColor,
-        primaryColor,
-        secondaryBackgroundColor,
-        mainBackgroundColor,
-        borderColor,
-        inputColor,
-        inputtextColor
-    } = useCustomTheme();
-
-    console.log(user);
-    
-
-    const { colorMode, toggleColorMode } = useColorMode();
-
-    const { renderForm, setValue, formState: { isDirty, }, values } = useForm({
-        defaultValues: {
-            mobilePhone: user?.data?.mobilePhone?.value,
-            gender: user?.data.gender,
-            dob: user?.dob,
-            email: user?.email
-        },
-        validationSchema: editPersonalInfoSchema,
-        submit: (data: {
-            gender: string,
-            dob: string,
-            mobilePhone: string
-        }) => {
-            if (isLoading) {
-                return;
-            }
-            else {
-                const dataOb = {
-                    dob: data.dob,
-                    "showEmail": showEmail,
-                    "data": {
-                        gender: {
-                            objectPublic: true,
-                            value: data.gender,
-                        },
-                        mobilePhone: {
-                            objectPublic: true,
-                            value: data.mobilePhone,
-                        }
-                    }
-                }
-                editProfile.mutate(dataOb);
-            }
-        },
-    });
-
-    const listofmonth = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December"
-    ]
-
-    useEffect(()=> {
-        if(values?.dob){
-            setmonth(listofmonth[new Date(values.dob)?.getMonth()])
-            setyear(new Date(values.dob)?.getFullYear()+"")
-            setday(new Date(values.dob)?.getDate()+"")
-        }
-    }, [values])
-
-
-    const dataOb = {
-        dob: values.dob,
-        "showEmail": showEmail,
-        "data": {
-            gender: {
-                objectPublic: true,
-                value: values.gender,
-            },
-            mobilePhone: {
-                objectPublic: true,
-                value: values.mobilePhone,
-            }
-        }
-    }
-
-
-
-    const { isLoading, isError } = useQuery(['getUserPersonalDetails', userId], () => httpService.get(`${URLS.GET_USER_PRIVATE_PROFILE}`), {
-        onSuccess: (data) => {
-            setUser(data.data);
-            setValue('dob', data?.data?.dob);
-            setValue('gender', data?.data?.data.gender.value);
-            setValue('mobilePhone', data?.data?.data?.mobilePhone.value);
-            setValue('email', data?.data?.email);
-            setShowEmail(data?.data.showEmail);
-        },
-        onError: (error) => {
-            toast({
-                title: 'Error',
-                description: 'An error occured while updating your profile',
-                status: 'error',
-                position: 'top-right',
-                isClosable: true,
-                duration: 3000,
-            });
-        },
-    });
-
-    const editProfile = useMutation({
-        mutationFn: (data: any) => httpService.put(`${URLS.UPDATE_PROFILE}`, data),
-        onSuccess: (data) => {
-            toast({
-                title: 'Success',
-                description: 'Your profile has been updated',
-                status: 'success',
-                position: 'top-right',
-                isClosable: true,
-                duration: 3000,
-            });
-        },
-        onError: (error: any) => {
-            toast({
-                title: 'Error',
-                description: 'An error occured while updating your profile',
-                status: 'error',
-                position: 'top-right',
-                isClosable: true,
-                duration: 3000,
-            });
-        }
-    })
-    if (isLoading) {
-        return (
-            <VStack width='100%' height='100%' justifyContent={'center'} alignItems={'center'}>
-                <Spinner />
-                <CustomText fontSize={'18px'}>Loading Details</CustomText>
-            </VStack>
-        )
-    }
-
-    const formatDate = (item: any, name: string) => {
-
-        if (name === "month") {
-
-            if (item && item && day) {
-                setValue('dob', [year, listofmonth.indexOf(item) + 1 > 9 ? listofmonth.indexOf(item) + 1 : "0" + (listofmonth.indexOf(item) + 1), day].join("-"));
-            }
-            setmonth(item)
-        } else if (name === "year") {
-
-            if (item && month && day) {
-                setValue('dob', [item, listofmonth.indexOf(month) + 1 > 9 ? listofmonth.indexOf(month) + 1 : "0" + (listofmonth.indexOf(month) + 1), day].join("-"));
-            }
-            setyear(item)
-        } else {
-            if (year && month && item) {
-                setValue('dob', [year, listofmonth.indexOf(month) + 1 > 9 ? listofmonth.indexOf(month) + 1 : "0" + (listofmonth.indexOf(month) + 1), item].join("-"));
-            }
-            setday(item)
-        }
-
-    }
-
-    console.log(values);
-
-
-    return renderForm(
-        <VStack width={'100%'} height={'100%'} bg={mainBackgroundColor}>
-            <input hidden type='file' accept='image/*' />
-            <Box overflowY='auto' width={['100%', '100%']} height={'100%'} paddingY='20px' paddingX={['20px', '0px']}>
-
-                <VStack width='100%' height='100%' alignItems={'center'}>
-
-
-                    <VStack width={['100%', '400px']} pb={"12"} height='auto'>
-
-                        {/* HEADER */}
-                        <HStack width={'100%'} height={'50px'} justifyContent={'space-between'}>
-                            <ArrowLeft2 size={'30px'} color={bodyTextColor} onClick={() => router.back()} />
-                            <CustomText fontSize={'18px'}>Edit Personal Information</CustomText>
-                            <Box></Box>
-                        </HStack>
-
-
-                        <VStack width={'100%'} height={'100%'} alignItems={'center'} spacing={6}>
-
-                            <VStack mt={"6"} alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>Email</CustomText>
-                                <CustomInput name='email' isPassword={false} type='text' placeholder='' />
-                            </VStack>
-
-                            <HStack width={'100%'} justifyContent={'space-between'}>
-                                <CustomText fontSize={'12px'} color='brand.chasescrollButtonBlue'>Show Email</CustomText>
-                                <Switch isChecked={showEmail} onChange={() => setShowEmail(prev => !prev)} />
-                            </HStack>
-
-                            <VStack alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>Phone</CustomText>
-                                <PhoneInput
-                                    country={'us'}
-                                    enableSearch
-                                    // style={{ width: '100%', height: '45px', borderWidth: '1px', borderRadius: '5px', borderColor: 'lightgrey', padding: '10px' }}
-                                    containerStyle={{ width: '100%', height: '45px', }}
-                                    inputStyle={{ width: "100%", height: "45px", borderWidth: '1px', borderColor: borderColor, background: mainBackgroundColor, borderRadius: "999px" }}
-                                    dropdownStyle={{ backgroundColor: mainBackgroundColor }}
-                                    searchStyle={{ background: secondaryBackgroundColor }}
-                                    buttonStyle={{ color: bodyTextColor }}
-                                value={values?.mobilePhone}
-                                onChange={(phone: any) => setValue('mobilePhone', phone)}
-                                />
-                                {/* <CustomInput name='mobilePhone' isPassword={false} type='text' placeholder='' /> */}
-                            </VStack>
-
-                            <VStack alignItems={'flex-start'} width={'100%'} spacing={0}>
-                                <CustomText fontSize={'16px'}>Gender</CustomText>
-                                <CustomSelect name='gender' option={['Male', 'Female']} isPassword={false} type='text' placeholder='Select Gender' />
-                            </VStack>
-
-                            <VStack alignItems={'flex-start'} width={'100%'} spacing={1}>
-                                <Text fontSize={'16px'}>Date of birth</Text> 
-                            </VStack>
-
-                            {/* <CustomButton onClick={() => editProfile.mutate(dataOb)} type='submit' variant={'outline'} text='Create Account' isLoading={editProfile.isLoading} color='white' width='100%' borderRadius='10px' fontFamily={'Satoshi-Regular'} /> */}
-                            <Button  onClick={() => editProfile.mutate(dataOb)} type='submit' isLoading={editProfile.isLoading} borderWidth={'0px'} variant={'outline'} width='99%' outlineColor={'brand.chasescrollButtonBlue'} color='brand.chasescrollButtonBlue'>Save Changes</Button>
-
-
-                        </VStack>
-
-                    </VStack>
-
-                </VStack>
-
-            </Box>
-        </VStack>
-    )
+interface PersonalInfoValues {
+  email: string;
+  showEmail: boolean;
+  mobilePhone: string;
+  gender: string;
+  dob: string;
 }
 
-export default EditProfile
+const validationSchema = Yup.object({
+  mobilePhone: Yup.string().nullable(),
+  gender: Yup.string().nullable(),
+  dob: Yup.string().nullable(),
+});
+
+const GENDER_OPTIONS = [
+  { value: "Male", label: "Male" },
+  { value: "Female", label: "Female" },
+];
+
+export default function PersonalInfoPage() {
+  const { userId } = useDetails((state) => state);
+  const toast = useToast();
+  const router = useRouter();
+  const { headerTextColor, mainBackgroundColor } = useCustomTheme();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+
+  const [initialValues, setInitialValues] = React.useState<PersonalInfoValues>({
+    email: "",
+    showEmail: false,
+    mobilePhone: "",
+    gender: "",
+    dob: "",
+  });
+
+  const { isLoading } = useQuery(
+    ["getUserPersonalDetails", userId],
+    () => httpService.get(`${URLS.GET_USER_PRIVATE_PROFILE}`),
+    {
+      onSuccess: (res: any) => {
+        const u = res?.data;
+        setInitialValues({
+          email: u?.email ?? "",
+          showEmail: Boolean(u?.showEmail),
+          mobilePhone: u?.data?.mobilePhone?.value ?? "",
+          gender: u?.data?.gender?.value ?? "",
+          dob: u?.dob ?? "",
+        });
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Could not load your personal details.",
+          status: "error",
+          position: "top-right",
+          isClosable: true,
+          duration: 3000,
+        });
+      },
+    }
+  );
+
+  const editProfile = useMutation({
+    mutationFn: (data: any) => httpService.put(`${URLS.UPDATE_PROFILE}`, data),
+    onSuccess: () => {
+      toast({
+        title: "Saved",
+        description: "Your personal information has been updated.",
+        status: "success",
+        position: "top-right",
+        isClosable: true,
+        duration: 3000,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "An error occurred while updating your personal information.",
+        status: "error",
+        position: "top-right",
+        isClosable: true,
+        duration: 3000,
+      });
+    },
+  });
+
+  return (
+    <Box
+      w="full"
+      h="full"
+      overflowY="auto"
+      fontFamily="var(--font-raleway), Raleway, sans-serif"
+    >
+      <LoadingAnimation loading={isLoading}>
+        <Formik<PersonalInfoValues>
+          enableReinitialize
+          initialValues={initialValues}
+          validationSchema={validationSchema}
+          onSubmit={(values) => {
+            editProfile.mutate({
+              dob: values.dob,
+              showEmail: values.showEmail,
+              data: {
+                gender: { objectPublic: true, value: values.gender },
+                mobilePhone: { objectPublic: true, value: values.mobilePhone },
+              },
+            });
+          }}
+        >
+          {({ values, setFieldValue, handleSubmit }) => (
+            <Form onSubmit={handleSubmit}>
+              <CustomFormShell
+                title="Personal Information"
+                subtitle="Update your contact info, gender, and date of birth."
+                onBack={() => router.back()}
+                maxW="620px"
+              >
+                <VStack w="full" gap="5" alignItems="stretch">
+                  <CustomInput
+                    name="email"
+                    label="Email Address"
+                    placeholder="you@example.com"
+                    disabled
+                  />
+
+                  <CustomSwitch
+                    card
+                    checked={values.showEmail}
+                    onChange={(checked) => setFieldValue("showEmail", checked)}
+                    label="Show Email on Profile"
+                    description="Allow other users to view your email address"
+                  />
+
+                  <Box w="full">
+                    <Text
+                      fontSize="13px"
+                      fontWeight="600"
+                      color={headerTextColor}
+                      mb="1.5"
+                    >
+                      Phone Number
+                    </Text>
+                    <PhoneInput
+                      country="us"
+                      enableSearch
+                      containerStyle={{ width: "100%", height: "46px" }}
+                      inputStyle={{
+                        width: "100%",
+                        height: "46px",
+                        borderWidth: "1px",
+                        borderColor: isDark ? "rgba(255,255,255,0.12)" : "#E2E8F0",
+                        background: mainBackgroundColor,
+                        color: headerTextColor,
+                        borderRadius: "14px",
+                        fontSize: "14px",
+                      }}
+                      buttonStyle={{
+                        background: mainBackgroundColor,
+                        borderColor: isDark ? "rgba(255,255,255,0.12)" : "#E2E8F0",
+                        borderTopLeftRadius: "14px",
+                        borderBottomLeftRadius: "14px",
+                      }}
+                      dropdownStyle={{
+                        backgroundColor: mainBackgroundColor,
+                        color: headerTextColor,
+                      }}
+                      value={values.mobilePhone}
+                      onChange={(phone: string) => setFieldValue("mobilePhone", phone)}
+                    />
+                  </Box>
+
+                  <CustomSelect
+                    name="gender"
+                    label="Gender"
+                    placeholder="Select Gender"
+                    options={GENDER_OPTIONS}
+                  />
+
+                  <CustomInput
+                    name="dob"
+                    label="Date of Birth"
+                    type="date"
+                  />
+
+                  <CustomButton
+                    type="submit"
+                    text="Save Changes"
+                    width="full"
+                    height="46px"
+                    isLoading={editProfile.isLoading}
+                  />
+                </VStack>
+              </CustomFormShell>
+            </Form>
+          )}
+        </Formik>
+      </LoadingAnimation>
+    </Box>
+  );
+}
