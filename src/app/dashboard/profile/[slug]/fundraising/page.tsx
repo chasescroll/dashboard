@@ -1,11 +1,8 @@
-import DonationItemList from '@/components/donation/donationItemList'
-import { Flex } from '@chakra-ui/react'
-import React from 'react'
+import ProfileView from "@/features/profile/components/ProfileView";
 
-export default function DonationProfile() {
-    return (
-        <Flex flexDir={"column"} px={"4"} >
-            <DonationItemList creator={true} />
-        </Flex>
-    )
+export default async function ProfileFundraisingPage(props: {
+  params: Promise<{ slug: string }>;
+}) {
+  const params = await props.params;
+  return <ProfileView userIdSlug={params.slug} initialTab="fundraising" />;
 }

@@ -1,16 +1,14 @@
 "use client"
-import CustomButton from '@/components/general/Button';
-import VerificationKyc from '@/components/settings_component/verificationKyc';
-import UserImage from '@/components/sharedComponent/userimage';
-import { Settings4Icon } from '@/components/svg';
-import useSettingsStore from '@/global-state/useSettingsState';
-import { useDetails } from '@/global-state/useUserDetails';
+import UserImage from '@/components/shared/userimage';
+import useSettingsStore from '@/store/useSettingsState';
+import { useDetails } from '@/store/useUserDetails';
 import useCustomTheme from '@/hooks/useTheme';
 import { capitalizeFLetter } from '@/utils/capitalLetter';
-import { Box, Flex, Switch, Text, useColorMode } from '@chakra-ui/react'
+import { Box,Flex,Text } from '@chakra-ui/react';
+import { useColorMode } from '@/lib/chakraCompat';
 import { useRouter } from 'next/navigation';
-import React, { ReactNode } from 'react'
-import { IoIosArrowBack } from 'react-icons/io'
+import { ReactNode } from 'react';
+import { IoIosArrowBack } from 'react-icons/io';
 
 
 function Layout({ children }: { children: ReactNode }) {

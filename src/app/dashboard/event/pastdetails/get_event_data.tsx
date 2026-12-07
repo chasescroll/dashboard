@@ -1,15 +1,12 @@
 "use client"
-import EventDetails from '@/components/event_details_component'
 // import EventDetail from '@/components/new_event_details/eventDetail'
-import Fundpaystack from '@/components/settings_component/payment_component/card_tabs/fund_wallet/fundpaystack'
-import LoadingAnimation from '@/components/sharedComponent/loading_animation'
-import usePaystackStore from '@/global-state/usePaystack'
-import { URLS } from '@/services/urls'
-import { capitalizeFLetter } from '@/utils/capitalLetter'
-import httpService from '@/utils/httpService'
-import { Box, useToast } from '@chakra-ui/react'
+import usePaystackStore from '@/store/usePaystack'
+import { URLS } from '@/constants/urls'
+import httpService from '@/lib/httpService'
+import { Box } from '@chakra-ui/react'
+import { useToast } from '@/lib/chakraCompat'
 import React from 'react'
-import { useQuery, focusManager } from 'react-query'
+import { useQuery,focusManager } from '@/lib/queryCompat'
 
 interface Props {
     event_index: any,

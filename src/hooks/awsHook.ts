@@ -1,10 +1,9 @@
-import { useState } from 'react'
-import { URLS } from '@/services/urls';
-import httpService from '@/utils/httpService';
+import { useState } from 'react';
+import { URLS } from '@/constants/urls';
+import httpService from '@/lib/httpService';
 import { AxiosError } from 'axios';
-import image from 'next/image';
-import { useMutation } from 'react-query';
-import { useToast } from '@chakra-ui/react';
+import { useMutation } from '@/lib/queryCompat';
+import { useToast } from '@/lib/chakraCompat';
 import Resizer from 'react-image-file-resizer';
 
 const AWSHook = () => {

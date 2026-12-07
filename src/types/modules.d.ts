@@ -1,0 +1,12 @@
+declare module "lodash";
+declare module "react-rating-stars-component";
+declare module "react-spring-bottom-sheet";
+declare module "react-dropdown-date";
+declare module "react-component-export-image";
+declare module "react-export-table-to-excel";
+declare module "react-paystack";
+declare module "react-barcode";
+declare module "compressorjs";
+declare module "format-number";
+declare module "heic2any";
+declare module "react-simple-star-rating";

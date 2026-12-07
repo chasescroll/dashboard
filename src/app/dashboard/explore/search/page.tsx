@@ -1,10 +1,10 @@
 "use client"
-import ExploreCommunity from '@/components/search_component/explore_communities'
-import ExploreEvent from '@/components/search_component/explore_events'
-import ExploreUser from '@/components/search_component/explore_users'
-import TabController from '@/components/search_component/tab_controller'
-import { Box, Flex } from '@chakra-ui/react'
-import React, { useState } from 'react'
+import ExploreCommunity from '@/features/search/components/explore_communities'
+import ExploreEvent from '@/features/search/components/explore_events'
+import ExploreUser from '@/features/search/components/explore_users'
+import TabController from '@/features/search/components/tab_controller'
+import { Box,Flex } from '@chakra-ui/react'
+import { useState } from 'react'
 
 interface Props {}
 

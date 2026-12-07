@@ -1,10 +1,9 @@
 "use client"
-import WalletTransaction from '@/components/settings_component/payment_component/card_tabs/fund_wallet/wallet_transaction'
-import { Flex, Box, Text } from '@chakra-ui/react'
+import WalletTransaction from '@/features/settings/components/payment_component/card_tabs/fund_wallet/wallet_transaction'
+import { Flex,Box,Text } from '@chakra-ui/react'
 import { useRouter } from 'next/navigation'
-import React from 'react'
 import { IoIosArrowBack } from 'react-icons/io'
-import useCustomTheme from "@/hooks/useTheme";
+import useCustomTheme from "@/hooks/useTheme"
 
 interface Props { }
 

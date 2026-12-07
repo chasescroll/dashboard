@@ -1,8 +1,8 @@
-import React from 'react'
-import GetProfile from '../get_profile'
+import ProfileView from "@/features/profile/components/ProfileView";
 
-
-export default async function ProfilePage(props: { params: Promise<{ slug: string }> }) {
+export default async function ProfilePage(props: {
+  params: Promise<{ slug: string }>;
+}) {
   const params = await props.params;
-  return <GetProfile profile_index={params.slug} />
+  return <ProfileView userIdSlug={params.slug} initialTab="post" />;
 }

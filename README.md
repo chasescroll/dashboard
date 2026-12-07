@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chasescroll Dashboard
 
-## Getting Started
+Next.js (App Router) + TypeScript + Chakra UI v3 + TanStack React Query v5 + Zustand + Formik.
 
-First, run the development server:
+## Project Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+src/
+  app/                      # Thin Next.js App Router routes + branded loading.tsx files
+    layout.tsx
+    loading.tsx             # Root route transition loader (theme-aware, no black flash)
+    dashboard/
+      layout.tsx            # Wraps dashboard in DashboardLayout
+      product/
+        layout.tsx          # Wraps Events & Fundraising in ProductTab 2-column filter layout
+        loading.tsx         # Section route transition loader
+  features/                 # Feature-sliced modules (camelCase)
+    <featureName>/
+      api/                  # Typed Axios functions + queryKeys factory + tests
+      hooks/                # State, TanStack Query hooks, handlers + tests
+      components/           # Presentational UI components (<= 150 lines)
+      utils.ts              # Pure helper functions + tests
+      index.ts              # Feature barrel export
+  components/
+    custom/                 # Reusable Chakra v3 + Formik/standalone primitives (camelCase)
+    dashboardLayout/        # App shell (layout, navbar, sidebar, bottomBar, productTab)
+    provider/               # Root Providers (QueryClientProvider, ChakraProvider, Toaster, ModalLayout)
+    shared/                 # Shared widgets (root modalLayout, creatorData, imagePicker, etc.)
+    ui/                     # Chakra UI v3 provider, color-mode, toaster, tooltip
+  constants/
+    urls.ts                 # Single source of truth for BASE_URLS, API_ENDPOINTS, ROUTES, EXTERNAL_LINKS
+    urls.test.ts
+  hooks/                    # Shared app-wide hooks (useTheme, useAuth, etc.)
+  lib/                      # Configured Axios client (httpService.ts) & v3/v5 compat layers
+  store/                    # Global Zustand stores (useRootModalStore, etc.)
+  test/                     # Vitest setup, renderWithProviders, MSW handlers & server
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Key Conventions
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Centralized URLs**: Never hardcode `http://`, `https://`, `ws://`, or `mailto:` strings in feature/UI code. Use `BASE_URLS`, `API_ENDPOINTS`, `ROUTES`, `EXTERNAL_LINKS`, `buildUrl`, and `assetUrl` from `@/constants/urls`.
+2. **Root Modal / Bottom Sheet / Drawer System**: Use `useRootModalStore()` to open modals (`variant: "modal" | "drawer"`). On mobile (`base` & `sm`), modals automatically render as full-width bottom sheets with a drag handle; on desktop (`md+`), `modal` renders centered with size-based `maxW` caps and `drawer` renders as a right-side `460px` drawer.
+3. **Custom Primitives**: Use `CustomInput`, `CustomSelect` (portal `zIndex={6000}`), `CustomButton`, `CustomSwitch`, `CustomCheckbox`, and `CustomFormShell` from `@/components/custom`. They work both standalone and inside Formik.
+4. **Loading States**: Root and section `loading.tsx` files render a theme-aware `72px` spinner around `/images/logo.png` to prevent black flashes during route transitions.
+5. **Naming**: `camelCase` filenames and folders enforced via `eslint-plugin-check-file` in standardized directories.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+```bash
+bun run dev            # Start development server on port 5070
+bun run build          # Production build
+bun run lint           # Run ESLint
+bun run test           # Run Vitest unit & integration tests
+bun run test:watch     # Run Vitest in watch mode
+bun run test:coverage  # Run Vitest with V8 coverage report
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Copy `.env.example` to `.env` and populate required environment variables before running.

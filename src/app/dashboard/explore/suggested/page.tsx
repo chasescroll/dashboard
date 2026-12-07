@@ -1,7 +1,7 @@
 "use client"
-import UserList from '@/components/explore_component/userslist';
-import {Box, Flex, Link, Text, useColorMode, VStack} from '@chakra-ui/react'
-import React from 'react'
+import UserList from '@/features/explore/components/userslist';
+import { Box,Flex,Link,Text,VStack } from '@chakra-ui/react';
+import { useColorMode } from '@/lib/chakraCompat';
 import { BsChevronLeft } from "react-icons/bs";
 import useCustomTheme from "@/hooks/useTheme";
 

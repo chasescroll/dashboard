@@ -1,9 +1,7 @@
 "use client"
-import CardTabs from '@/components/settings_component/payment_component/card_tabs' 
-import DetailCard from '@/components/settings_component/payment_component/detail_card'
-import useCustomTheme from '@/hooks/useTheme'
-import { Box, Flex, useColorMode } from '@chakra-ui/react'
-import React from 'react' 
+import DetailCard from '@/features/settings/components/payment_component/detail_card';
+import useCustomTheme from '@/hooks/useTheme';
+import { Box } from '@chakra-ui/react';
 
 interface Props { }
 

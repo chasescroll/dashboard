@@ -1,13 +1,12 @@
 "use client"
-import DonationItemList from '@/components/donation/donationItemList'
-import SelectDonationPage from '@/components/donation/select_donation_page'
-import CustomButton from '@/components/general/Button'
-import Fundpaystack from '@/components/settings_component/payment_component/card_tabs/fund_wallet/fundpaystack'
-import usePaystackStore from '@/global-state/usePaystack'
+import DonationItemList from '@/features/fundraising/components/donationItemList'
+import SelectDonationPage from '@/features/fundraising/components/select_donation_page'
+import CustomButton from '@/components/custom/customButton'
+import Fundpaystack from '@/features/settings/components/payment_component/card_tabs/fund_wallet/fundpaystack'
+import usePaystackStore from '@/store/usePaystack'
 import useCustomTheme from '@/hooks/useTheme'
-import { Flex, Text } from '@chakra-ui/react'
+import { Flex,Text } from '@chakra-ui/react'
 import { useRouter } from 'next/navigation'
-import React from 'react'
 
 export default function MyDonation() {
 
