@@ -1,63 +1,106 @@
-"use client"
-import UserImage from '@/components/shared/userimage';
-import useSettingsStore from '@/store/useSettingsState';
-import { useDetails } from '@/store/useUserDetails';
-import useCustomTheme from '@/hooks/useTheme';
-import { capitalizeFLetter } from '@/utils/capitalLetter';
-import { Box,Flex,Text } from '@chakra-ui/react';
-import { useColorMode } from '@/lib/chakraCompat';
-import { useRouter } from 'next/navigation';
-import { ReactNode } from 'react';
-import { IoIosArrowBack } from 'react-icons/io';
+"use client";
 
+import React, { ReactNode } from "react";
+import { Box, Button, Flex, Text, VStack } from "@chakra-ui/react";
+import { ArrowLeft, ReceiptText } from "lucide-react";
+import { useRouter } from "next/navigation";
+import UserImage from "@/components/shared/userimage";
+import { useDetails } from "@/store/useUserDetails";
+import useCustomTheme from "@/hooks/useTheme";
+import { useColorMode } from "@/components/ui/color-mode";
+import { capitalizeFLetter } from "@/utils/capitalLetter";
 
-function Layout({ children }: { children: ReactNode }) {
+export default function PaymentDetailsLayout({ children }: { children: ReactNode }) {
+  const { firstName, lastName, user, userId } = useDetails((state) => state);
+  const router = useRouter();
+  const { bodyTextColor, headerTextColor, primaryColor, borderColor } =
+    useCustomTheme();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
 
-    const { firstName, lastName, user, userId } = useDetails((state) => state);
-    const router = useRouter()
+  const cardBg = isDark ? "#181A20" : "#FFFFFF";
+  const fullName = `${capitalizeFLetter(firstName || "")} ${capitalizeFLetter(lastName || "")}`.trim();
 
-    const { setCurrency } = useSettingsStore((state) => state);
-    const {
-        bodyTextColor,
-        primaryColor,
-        secondaryBackgroundColor,
-        mainBackgroundColor,
-        borderColor,
-    } = useCustomTheme();
-    const { colorMode, toggleColorMode } = useColorMode();
-
-    // const toggleCurrency = (item: any) => {
-    //     if (item) {
-    //         setCurrency("USD")
-    //     } else {
-    //         setCurrency("NGN")
-    //     }
-    // }
-
-    return (
-        <Flex flexDirection={"column"} height={"full"} width={"full"} overflowY={"auto"} >
-            <Flex justifyContent={"space-between"} py={"36px"} px={["6", "59px"]} width={"full"} alignItems={"center"} >
-                <Flex flexDirection={"column"} gap={"1"} >
-                    <Flex gap={"3"} width={"fit-content"} alignItems={"center"}  >
-                        <IoIosArrowBack role="button" onClick={() => router.back()} size="24px" />
-                        <Flex as={"button"} onClick={() => router.push(`/dashboard/profile/${userId}`)} gap={"2"} justifyContent={"start"} alignItems={"center"} >
-                            <Box width={"fit-content"} >
-                                <UserImage data={user} size={"46px"} font={"18px"} border={"1px"} image={user?.data?.imgMain?.value} />
-                            </Box>
-                            <Box>
-                                <Text fontSize={"14px"} textAlign={"start"} color={bodyTextColor} >Hello</Text>
-                                <Text fontSize={"16px"} fontWeight={"semibold"} mt={"-3px"} color={bodyTextColor} >{capitalizeFLetter(firstName) + " " + capitalizeFLetter(lastName)}</Text>
-                            </Box>
-                        </Flex>
-                    </Flex>
-                    {/* <VerificationKyc /> */}
-                </Flex>
+  return (
+    <Box
+      w="full"
+      h="full"
+      overflowY="auto"
+      px={{ base: "4", md: "6" }}
+      py={{ base: "5", md: "7" }}
+      fontFamily="var(--font-raleway), Raleway, sans-serif"
+    >
+      <VStack w="full" maxW="580px" mx="auto" gap="6" alignItems="stretch" pb="12">
+        {/* Top Bar */}
+        <Flex flexDir={["column", "row", "row"]} justifyContent="space-between" gap="3">
+          <Flex alignItems="center" gap="3">
+            <Flex
+              as="button"
+              w="40px"
+              h="40px"
+              rounded="full"
+              bg={cardBg}
+              borderWidth="1px"
+              borderColor={borderColor}
+              color={headerTextColor}
+              alignItems="center"
+              justifyContent="center"
+              cursor="pointer"
+              _hover={{ borderColor: primaryColor, color: primaryColor }}
+              onClick={() => router.push("/dashboard/settings/payment")}
+            >
+              <ArrowLeft size={18} />
             </Flex>
-            <Box width={["full", "400px"]} mx={"auto"} px={["6", "0px"]} py={"6"} >
-                {children}
-            </Box>
-        </Flex>
-    )
-}
 
-export default Layout
+            <Flex
+              as="button"
+              onClick={() => router.push(`/dashboard/profile/${userId}`)}
+              alignItems="center"
+              gap="2.5"
+              cursor="pointer"
+              textAlign="left"
+            >
+              <UserImage
+                data={user}
+                size="42px"
+                font="15px"
+                border="1.5px"
+                allrounded={true}
+                image={user?.data?.imgMain?.value}
+              />
+              <Box>
+                <Text fontSize="11.5px" color={bodyTextColor} lineHeight="1.2">
+                  Wallet Overview
+                </Text>
+                <Text fontSize="15.5px" fontWeight="700" color={headerTextColor}>
+                  {fullName || "My Wallet"}
+                </Text>
+              </Box>
+            </Flex>
+          </Flex>
+
+          <Button
+            size="sm"
+            h="36px"
+            px="3.5"
+            rounded="full"
+            variant="outline"
+            borderColor={borderColor}
+            bg={cardBg}
+            color={headerTextColor}
+            _hover={{ borderColor: primaryColor, color: primaryColor }}
+            fontSize="12.5px"
+            fontWeight="600"
+            gap="1.5"
+            onClick={() => router.push("/dashboard/settings/payment/transaction")}
+          >
+            <ReceiptText size={14} />
+            All Transactions
+          </Button>
+        </Flex>
+
+        <Box w="full">{children}</Box>
+      </VStack>
+    </Box>
+  );
+}

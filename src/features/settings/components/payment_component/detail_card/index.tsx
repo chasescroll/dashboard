@@ -1,67 +1,162 @@
-"use client"
-import { Box,Flex,Text } from '@chakra-ui/react';
-import { useColorMode } from '@/lib/chakraCompat';
-import React,{ useState } from 'react';
-import UserWalletAmount from '@/features/settings/components/payment_component/detail_card/user_wallet_amount';
-import TabController from '@/features/settings/components/payment_component/detail_card/tab_controller';
-import { IoIosArrowForward } from 'react-icons/io';
-import useSettingsStore from '@/store/useSettingsState';
-import CardTabs from '@/features/settings/components/payment_component/card_tabs';
-import useCustomTheme from '@/hooks/useTheme';
-import { NigeriaIcon } from '@/svg';
+"use client";
 
-interface Props {
+import React, { useMemo, useState } from "react";
+import { Box, Flex, Text, VStack } from "@chakra-ui/react";
+import { IoIosArrowForward } from "react-icons/io";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import UserWalletAmount from "@/features/settings/components/payment_component/detail_card/user_wallet_amount";
+import TabController from "@/features/settings/components/payment_component/detail_card/tab_controller";
+import useSettingsStore from "@/store/useSettingsState";
+import CardTabs from "@/features/settings/components/payment_component/card_tabs";
+import useCustomTheme from "@/hooks/useTheme";
+import { useColorMode } from "@/components/ui/color-mode";
+import { NigeriaIcon } from "@/svg";
 
-}
+const TAB_QUERY_TO_INDEX: Record<string, number> = {
+  cashout: 1,
+  fund: 2,
+  history: 3,
+  transaction: 3,
+};
 
-function DetailCard(props: Props) {
-    const { } = props
+const INDEX_TO_TAB_QUERY: Record<number, string> = {
+  1: "cashout",
+  2: "fund",
+  3: "history",
+};
 
-    const [showEscrow, setShowEscrow] = useState(false)
-    const [tab, setTab] = React.useState(3)
-    // const [currency, setCurrency] = useState("NGN")
+export default function DetailCard() {
+  const [showEscrow, setShowEscrow] = useState(false);
+  const { currency } = useSettingsStore((state) => state);
+  const { borderColor } = useCustomTheme();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
 
-    const { currency } = useSettingsStore((state) => state);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tabParam = (searchParams?.get("tab") || "history").toLowerCase();
 
-    const {
-        bodyTextColor,
-        primaryColor,
-        secondaryBackgroundColor,
-        mainBackgroundColor,
-        borderColor,
-    } = useCustomTheme();
-    const { colorMode, toggleColorMode } = useColorMode();
-
-    const clickHandler = () => {
-        setTab(3)
-        setShowEscrow((prev) => !prev)
+  const tab = useMemo(() => {
+    const mapped = TAB_QUERY_TO_INDEX[tabParam] ?? 3;
+    // In escrow mode, cash out & fund wallet are disabled so fall back to history
+    if (showEscrow && (mapped === 1 || mapped === 2)) {
+      return 3;
     }
+    return mapped;
+  }, [tabParam, showEscrow]);
 
-    return (
-        <Box> 
-            <Flex w={"full"} gap={"4"} flexDir={"column"} bgColor={showEscrow? "#f5d29d": "#DFE3FF"} rounded={"12px"} borderWidth={"0.7px"} borderColor={"#EFF1FE"} py={"4"} px={"3"} style={{ boxShadow: "0px 5.62px 17.56px 5.62px #00000005" }} >
-                <Flex w={"full"} justifyContent={"space-between"} alignItems={"center"} >
-                    <Flex roundedTopLeft={"5px"} px={"2"} py={"3px"} fontSize={"10px"} fontWeight={"600"} color={"#12299C"} roundedBottomRight={"9px"} bgColor={"#EFF1FB"} >
-                        Balance
-                    </Flex>
-                    <Flex onClick={() => clickHandler()} as={"button"} rounded={"4px"} px={"2"} py={"3px"} fontSize={"10px"} fontWeight={"500"} color={"#12299C"} bgColor={"#EFF1FB"} alignItems={"center"} >
-                        {showEscrow ? "Escrow" : "Wallet"}
-                        <IoIosArrowForward />
-                    </Flex>
-                </Flex>
-                <Flex w={"full"} justifyContent={"space-between"} >
-                    <Flex rounded={"22px"} bgColor={"#EFF1FB"} color={"black"} gap={"1"} alignItems={"center"} px={"2"} py={"1"} >
-                        <NigeriaIcon />
-                        <Text fontSize={"11px"} >Nigeria Naira</Text>
-                        {/* <IoIosArrowDown /> */}
-                    </Flex> 
-                </Flex>
-                <UserWalletAmount showEscrow={showEscrow} currency={currency} />
-                <TabController tab={tab} type={showEscrow} setTab={setTab} />
-            </Flex>
-            <CardTabs tab={tab} currency={currency} />
-        </Box>
-    )
+  const setTab = (nextIndex: number) => {
+    const slug = INDEX_TO_TAB_QUERY[nextIndex] || "history";
+    const params = new URLSearchParams(searchParams?.toString() || "");
+    params.set("tab", slug);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  const toggleEscrow = () => {
+    setShowEscrow((prev) => {
+      const next = !prev;
+      if (next && (tab === 1 || tab === 2)) {
+        const params = new URLSearchParams(searchParams?.toString() || "");
+        params.set("tab", "history");
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      }
+      return next;
+    });
+  };
+
+  return (
+    <VStack
+      w="full"
+      gap="5"
+      alignItems="stretch"
+      fontFamily="var(--font-raleway), Raleway, sans-serif"
+    >
+      {/* Classic Soft-Pastel Wallet Card (Polished) */}
+      <Flex
+        w="full"
+        gap="3.5"
+        flexDir="column"
+        bgColor={showEscrow ? "#F5D29D" : "#DFE3FF"}
+        rounded="18px"
+        borderWidth="1px"
+        borderColor={showEscrow ? "#F0C47C" : "#CFD6FF"}
+        py="5"
+        px="4"
+        boxShadow="0 8px 24px rgba(18, 41, 156, 0.08)"
+        transition="background-color 0.2s ease, border-color 0.2s ease"
+      >
+        <Flex w="full" justifyContent="space-between" alignItems="center">
+          <Flex
+            rounded="full"
+            px="3"
+            py="1"
+            fontSize="11px"
+            fontWeight="700"
+            color="#12299C"
+            bgColor="#EFF1FB"
+          >
+            {showEscrow ? "Escrow Balance" : "Balance"}
+          </Flex>
+
+          <Flex
+            as="button"
+            onClick={toggleEscrow}
+            rounded="full"
+            px="3"
+            py="1"
+            gap="1"
+            fontSize="11px"
+            fontWeight="700"
+            color="#12299C"
+            bgColor="#EFF1FB"
+            _hover={{ bgColor: "#FFFFFF" }}
+            alignItems="center"
+            cursor="pointer"
+            transition="background-color 0.15s ease"
+          >
+            <Text>{showEscrow ? "Escrow" : "Wallet"}</Text>
+            <IoIosArrowForward size={12} />
+          </Flex>
+        </Flex>
+
+        <Flex w="full" justifyContent="space-between" alignItems="center">
+          <Flex
+            rounded="full"
+            bgColor="#EFF1FB"
+            color="#0C111C"
+            gap="1.5"
+            alignItems="center"
+            px="2.5"
+            py="1"
+          >
+            <NigeriaIcon />
+            <Text fontSize="11.5px" fontWeight="600">
+              Nigeria Naira
+            </Text>
+          </Flex>
+        </Flex>
+
+        <UserWalletAmount showEscrow={showEscrow} currency={currency} />
+        <TabController tab={tab} type={showEscrow} setTab={setTab} />
+      </Flex>
+
+      {/* Active Tab Panel */}
+      <Box
+        w="full"
+        bg={isDark ? "#181A20" : "#FFFFFF"}
+        rounded="18px"
+        borderWidth="1px"
+        borderColor={borderColor}
+        overflow="hidden"
+        boxShadow={
+          isDark
+            ? "0 4px 16px rgba(0,0,0,0.22)"
+            : "0 2px 12px rgba(15,23,42,0.04)"
+        }
+      >
+        <CardTabs tab={tab} currency={currency} />
+      </Box>
+    </VStack>
+  );
 }
-
-export default DetailCard

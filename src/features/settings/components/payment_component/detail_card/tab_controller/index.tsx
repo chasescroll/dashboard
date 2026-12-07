@@ -1,79 +1,109 @@
-import { CashoutIcon,CashoutIconActive,FundWalletIcon,FundWalletIconActive,MiniTicketIcon,MiniWithdrawIcon,MiniWithdrawIconActive } from '@/svg';
-import useCustomTheme from '@/hooks/useTheme';
-import { EVENTPAGE_URL } from '@/constants/urls';
-import { Flex,Text } from '@chakra-ui/react';
-import { useRouter,useSearchParams } from 'next/navigation';
+"use client";
+
+import React from "react";
+import { Flex, Grid, Text } from "@chakra-ui/react";
+import {
+  CashoutIcon,
+  CashoutIconActive,
+  FundWalletIcon,
+  FundWalletIconActive,
+  MiniTicketIcon,
+  MiniWithdrawIcon,
+  MiniWithdrawIconActive,
+} from "@/svg";
+import { EVENTPAGE_URL } from "@/constants/urls";
+import { useSearchParams } from "next/navigation";
+import { useColorMode } from "@/components/ui/color-mode";
 
 interface Props {
-    tab: number,
-    setTab: any,
-    type?: boolean
+  tab: number;
+  setTab: (val: number) => void;
+  type?: boolean;
 }
 
-function TabController(props: Props) {
-    const {
-        tab,
-        setTab,
-        type
-    } = props
+export default function TabController({ tab, setTab, type }: Props) {
+  const { colorMode } = useColorMode();
+  const query = useSearchParams();
+  const frame = query?.get("frame");
 
-    const tab_list = [
-        {
-            name: "Buy Ticket",
-            icon: <MiniTicketIcon />
-        },
-        {
-            name: "Cash Out",
-            icon: tab === 1 ? <CashoutIconActive /> : <CashoutIcon />
-        },
-        {
-            name: "Fund Wallet",
-            icon: tab === 2 ? <FundWalletIconActive /> : <FundWalletIcon />
-        },
-        {
-            name: "History",
-            icon: tab === 3 ? <MiniWithdrawIconActive /> : <MiniWithdrawIcon />
-        },
-    ]
+  const tabList = [
+    {
+      name: "Buy Ticket",
+      icon: <MiniTicketIcon />,
+      disabledInEscrow: false,
+    },
+    {
+      name: "Cash Out",
+      icon: tab === 1 ? <CashoutIconActive /> : <CashoutIcon />,
+      disabledInEscrow: true,
+    },
+    {
+      name: "Fund Wallet",
+      icon: tab === 2 ? <FundWalletIconActive /> : <FundWalletIcon />,
+      disabledInEscrow: true,
+    },
+    {
+      name: "History",
+      icon: tab === 3 ? <MiniWithdrawIconActive /> : <MiniWithdrawIcon />,
+      disabledInEscrow: false,
+    },
+  ];
 
-    const router = useRouter();
-
-    const {
-        bodyTextColor,
-    } = useCustomTheme();
-    const newtheme = localStorage.getItem("chakra-ui-color-mode") as string
-    const query = useSearchParams();
-    const frame = query?.get('frame');
-
-    const clickHandler = (item: any) => {
-        if (item === 0) {
-            window.location.href = `${EVENTPAGE_URL}/product/events${frame ? `?frame=true&theme=${newtheme}` : `?theme=${newtheme}`}`;
-        } else {
-            setTab(item)
-        }
+  const clickHandler = (index: number, disabled: boolean) => {
+    if (disabled) return;
+    if (index === 0) {
+      window.location.href = `${EVENTPAGE_URL}/product/events${
+        frame ? `?frame=true&theme=${colorMode}` : `?theme=${colorMode}`
+      }`;
+      return;
     }
+    setTab(index);
+  };
 
-    return (
-        <Flex width={"full"} roundedBottom={"6px"} padding={"6px"} justifyContent={"space-around"} >
-            {tab_list?.map((item: {
-                name: string,
-                icon: any
-            }, index: number) => {
-                return (
-                    <Flex as={"button"} key={index} cursor={(item?.name === "Cash Out" || item?.name === "Fund Wallet") && type ? "not-allowed" :
-                        "pointer"} opacity={(item?.name === "Cash Out" || item?.name === "Fund Wallet") && type ? "40%" :
-                            ""} aria-disabled={(item?.name === "Cash Out" || item?.name === "Fund Wallet") && type ? true :
-                                false} onClick={() => clickHandler(index)} flexDirection={"column"} alignItems={"center"} fontSize={"12px"} justifyContent={"center"} py={"2"} rounded={"6px"} width={"full"} color={tab === index ? type ? "brand.chasescrollYellow" : "white" : "#12299C"} borderColor={tab === index ? type ? "brand.chasescrollYellow" : "white" : "#12299C"} >
-
-                        <Flex width={"40px"} height={"40px"} justifyContent={"center"} alignItems={"center"} rounded={"full"} color={bodyTextColor} >
-                            {item?.icon}
-                        </Flex>
-                        <Text fontWeight={"medium"} fontSize={"10px"} mt={"2px"} color={"#121212"} >{item?.name}</Text>
-                    </Flex>
-                )
-            })}
-        </Flex>
-    )
+  return (
+    <Grid templateColumns="repeat(4, 1fr)" gap="2" width="full" pt="1">
+      {tabList.map((item, index) => {
+        const disabled = Boolean(item.disabledInEscrow && type);
+        const isActive = tab === index;
+        return (
+          <Flex
+            as="button"
+            key={item.name}
+            cursor={disabled ? "not-allowed" : "pointer"}
+            opacity={disabled ? 0.4 : 1}
+            aria-disabled={disabled}
+            onClick={() => clickHandler(index, disabled)}
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            py="2"
+            px="1"
+            rounded="12px"
+            bg={isActive ? "rgba(255, 255, 255, 0.72)" : "rgba(255, 255, 255, 0.3)"}
+            _hover={disabled ? undefined : { bg: "rgba(255, 255, 255, 0.65)" }}
+            transition="all 0.15s ease"
+          >
+            <Flex
+              width="38px"
+              height="38px"
+              justifyContent="center"
+              alignItems="center"
+              rounded="full"
+            >
+              {item.icon}
+            </Flex>
+            <Text
+              fontWeight={isActive ? "700" : "600"}
+              fontSize="11px"
+              mt="1"
+              color={isActive ? "#12299C" : "#121212"}
+              whiteSpace="nowrap"
+            >
+              {item.name}
+            </Text>
+          </Flex>
+        );
+      })}
+    </Grid>
+  );
 }
-
-export default TabController

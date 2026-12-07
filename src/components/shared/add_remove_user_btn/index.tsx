@@ -1,11 +1,11 @@
 import { AddProfileIcon } from '@/svg';
 import { URLS } from '@/constants/urls';
 import httpService from '@/lib/httpService';
-import { Button,Flex,Spinner } from '@chakra-ui/react';
-import { useColorMode,useToast } from '@/lib/chakraCompat';
-import { AxiosError,AxiosResponse } from 'axios';
-import React,{ useState } from 'react';
-import { useMutation,useQueryClient } from '@/lib/queryCompat';
+import { Button, Flex, Spinner } from '@chakra-ui/react';
+import { useColorMode, useToast } from '@/lib/chakraCompat';
+import { AxiosError, AxiosResponse } from 'axios';
+import React, { useState } from 'react';
+import { useMutation, useQueryClient } from '@/lib/queryCompat';
 import useCustomTheme from "@/hooks/useTheme";
 import { useDetails } from '@/store/useUserDetails';
 
@@ -45,7 +45,7 @@ function AddOrRemoveUserBtn(props: Props) {
 
     const { user } = useDetails((state) => state);
 
-    const { bodyTextColor, primaryColor, secondaryBackgroundColor, mainBackgroundColor, borderColor } = useCustomTheme();
+    const { bodyTextColor, primaryColor, headerTextColor, mainBackgroundColor, borderColor } = useCustomTheme();
     const { colorMode, toggleColorMode } = useColorMode();
 
     const unfriend = useMutation({
@@ -209,12 +209,12 @@ function AddOrRemoveUserBtn(props: Props) {
                     {!icon && (
                         <>
                             {(profileId === user?.userId && name === "Disconnect") && (
-                                <Flex aria-disabled={loading === user_index ? true : false} px={profile ? "4" : "0px"} _disabled={{ cursor: "none" }} justifyContent={"center"} alignItems={"center"} as={"button"} onClick={clickHandler} _hover={{ backgroundColor: "#5D70F9", color: "white" }} width={width ? width : "full"} rounded={"8px"} height={search ? "35px" : "43px"} bg={name === "Disconnect" ? "brand.chasescrollRed" : "white"} borderColor={(name === "Disconnect") ? "" : "brand.chasescrollBlue"} borderWidth={(name === "Disconnect") ? "0px" : "1px"} color={name === "Disconnect" ? "white" : "brand.chasescrollBlue"} fontSize={search ? "11px" : "sm"} fontWeight={"semibold"}  >
+                                <Flex aria-disabled={loading === user_index ? true : false} px={profile ? "4" : "0px"} _disabled={{ cursor: "none" }} justifyContent={"center"} alignItems={"center"} as={"button"} onClick={clickHandler} _hover={{ backgroundColor: "#5D70F9", color: "white" }} width={width ? width : "full"} rounded={"8px"} height={search ? "35px" : "43px"} bg={name === "Disconnect" ? "brand.chasescrollRed" : mainBackgroundColor} borderColor={(name === "Disconnect") ? "" : "brand.chasescrollBlue"} borderWidth={(name === "Disconnect") ? "0px" : "1px"} color={name === "Disconnect" ? headerTextColor : "brand.chasescrollBlue"} fontSize={search ? "11px" : "sm"} fontWeight={"semibold"}  >
                                     {(loading === user_index) ? "Loading..." : name}
                                 </Flex>
                             )}
                             {(name !== "Disconnect") && (
-                                <Flex aria-disabled={loading === user_index ? true : false} px={profile ? "4" : "0px"} _disabled={{ cursor: "none" }} justifyContent={"center"} alignItems={"center"} as={"button"} onClick={clickHandler} _hover={{ backgroundColor: "#5D70F9", color: "white" }} width={width ? width : "full"} rounded={"8px"} height={search ? "35px" : "43px"} bg={name === "Pending" ? "#fff3e7" : name === "Disconnect" ? "brand.chasescrollRed" : "white"} borderColor={(name === "Pending" || name === "Disconnect") ? "" : "brand.chasescrollBlue"} borderWidth={(name === "Pending" || name === "Disconnect") ? "0px" : "1px"} color={name === "Pending" ? "#f78b26" : name === "Disconnect" ? "white" : "brand.chasescrollBlue"} fontSize={search ? "11px" : "sm"} fontWeight={"semibold"}  >
+                                <Flex aria-disabled={loading === user_index ? true : false} px={profile ? "4" : "0px"} _disabled={{ cursor: "none" }} justifyContent={"center"} alignItems={"center"} as={"button"} onClick={clickHandler} _hover={{ backgroundColor: "#5D70F9", color: "white" }} width={width ? width : "full"} rounded={"8px"} height={search ? "35px" : "43px"} bg={name === "Pending" ? "#fff3e7" : name === "Disconnect" ? "brand.chasescrollRed" : mainBackgroundColor} borderColor={(name === "Pending" || name === "Disconnect") ? "" : "brand.chasescrollBlue"} borderWidth={(name === "Pending" || name === "Disconnect") ? "0px" : "1px"} color={name === "Pending" ? "#f78b26" : name === "Disconnect" ? headerTextColor : "brand.chasescrollBlue"} fontSize={search ? "11px" : "sm"} fontWeight={"semibold"}  >
                                     {(loading === user_index) ? "Loading..." : name}
                                 </Flex>
                             )}
@@ -241,7 +241,7 @@ function AddOrRemoveUserBtn(props: Props) {
             )}
             {request && (
                 <Flex gap={"3"} fontSize={"sm"} >
-                    <Button disabled={loading === index ? true : false} onClick={(e) => handleaccept(e)} fontSize={"sm"} width={"100px"} bgColor={primaryColor} color={'white'} height={"40px"} >
+                    <Button disabled={loading === index ? true : false} onClick={(e) => handleaccept(e)} fontSize={"sm"} width={"100px"} bgColor={primaryColor} color={headerTextColor} height={"40px"} >
                         {(loading === index) ? "Loading..." : "Accept"}
                     </Button>
                     <Button disabled={loadingRejected === index ? true : false} onClick={(e) => handleReject(e)} fontSize={"sm"} width={"100px"} bgColor={"#FCE7F3"} height={"40px"} color={"#DD2B2C"} >

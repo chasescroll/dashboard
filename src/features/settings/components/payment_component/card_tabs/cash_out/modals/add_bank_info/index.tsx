@@ -1,13 +1,16 @@
-import httpService from "@/lib/httpService";
-import React from "react";
-import { useQuery,useMutation } from "@/lib/queryCompat";
-import { Box,Text,Input,Flex } from "@chakra-ui/react";
-import { useToast } from "@/lib/chakraCompat";
-import { Select,useColorMode } from "@/lib/chakraCompat";
-import CustomButton from "@/components/custom/customButton";
+"use client";
+
+import React, { useMemo } from "react";
+import { Box, Flex, Spinner, Text, VStack } from "@chakra-ui/react";
+import { Form, Formik } from "formik";
+import * as Yup from "yup";
 import axios from "axios";
-import { GreenTick } from "@/svg";
-import LoadingAnimation from "@/components/shared/loadingAnimation";
+import { CheckCircle2 } from "lucide-react";
+import { useMutation, useQuery } from "@/lib/queryCompat";
+import { useToast } from "@/lib/chakraCompat";
+import { useColorMode } from "@/components/ui/color-mode";
+import httpService from "@/lib/httpService";
+import { CustomButton, CustomInput, CustomSelect } from "@/components/custom";
 import AccountList from "@/features/settings/components/payment_component/card_tabs/cash_out/modals/add_bank_info/account_list";
 import useCustomTheme from "@/hooks/useTheme";
 
@@ -21,140 +24,179 @@ interface Props {
   loading?: boolean;
 }
 
-function AddBankInfo(props: Props) {
-  const {
-    close,
-    setAccountName,
-    accountName,
-    withdraw,
-    // setTransferRecipient,
-    loading,
-  } = props;
+const validationSchema = Yup.object({
+  bankCode: Yup.string().required("Please select a bank"),
+  accountNumber: Yup.string()
+    .matches(/^\d{10}$/, "Account number must be 10 digits")
+    .required("Account number is required"),
+});
 
-  const {
-    bodyTextColor,
-    mainBackgroundColor,
-    headerTextColor,
-    secondaryBackgroundColor,
-    primaryColor,
-  } = useCustomTheme();
+export default function AddBankInfo({
+  setAccountName,
+  accountName,
+  withdraw,
+  loading,
+}: Props) {
+  const { mainBackgroundColor, headerTextColor, bodyTextColor } = useCustomTheme();
   const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
 
-  const [bankName, setBankName] = React.useState("");
-  const [accountNumber, setAccountNumber] = React.useState("");
   const [transferRecipient, setTransferRecipient] = React.useState("");
-  const [data, setData] = React.useState([] as any);
+  const [banks, setBanks] = React.useState<any[]>([]);
   const toast = useToast();
 
-  // react query
-  const { isLoading, isRefetching } = useQuery(
-    ["get-bank-list"],
-    () => axios.get("https://api.paystack.co/bank"),
-    {
-      onError: (error: any) => {
-        toast({
-          status: "error",
-          title: error.response?.data,
-        });
-      },
-      onSuccess: (data) => {
-        setData(data?.data?.data);
-
-        console.log(data?.data?.data);
-      },
-    },
-  );
-
-  // mutations
-  const payStackMutation = useMutation({
-    mutationFn: (data: any) =>
-      httpService.post(`/payments/account/onboardPaystack`, data),
-    onSuccess: (data: any) => {
-      // queryClient.invalidateQueries(['EventInfo'+id])
-
+  useQuery(["get-bank-list"], () => axios.get("https://api.paystack.co/bank"), {
+    onError: (error: any) => {
       toast({
-        title: "Success",
-        description: "Bank Details Added",
+        status: "error",
+        title: error?.response?.data || "Could not load bank list",
+      });
+    },
+    onSuccess: (res: any) => {
+      setBanks(res?.data?.data || []);
+    },
+  });
+
+  const payStackMutation = useMutation({
+    mutationFn: (payload: any) =>
+      httpService.post("/payments/account/onboardPaystack", payload),
+    onSuccess: (res: any) => {
+      toast({
+        title: "Account verified",
+        description: "Bank details verified successfully.",
         status: "success",
         isClosable: true,
-        duration: 5000,
+        duration: 4000,
         position: "top-right",
       });
-
-      console.log(data?.data?.transferRecipient);
-
-      setTransferRecipient(data?.data?.transferRecipient);
-      setAccountName(data?.data?.accountName);
-      // close(false)
+      setTransferRecipient(res?.data?.transferRecipient || "");
+      setAccountName(res?.data?.accountName || "");
     },
-    onError: (error: any) => {
+    onError: () => {
       setTransferRecipient("");
       setAccountName("");
       toast({
         title: "Error",
-        description: "Invaild Bank Details",
+        description: "Invalid bank details. Please check and try again.",
         status: "error",
         isClosable: true,
-        duration: 5000,
+        duration: 4000,
         position: "top-right",
       });
     },
   });
 
-  React.useEffect(() => {
-    if (accountNumber.length >= 10 && bankName) {
+  const bankOptions = useMemo(
+    () =>
+      (banks || [])
+        .filter((b: any) => b?.code && b?.name)
+        .map((b: any) => ({ value: String(b.code), label: String(b.name) })),
+    [banks]
+  );
+
+  const verifyBank = (bankCode: string, accountNumber: string) => {
+    if (bankCode && accountNumber.length === 10) {
       payStackMutation.mutate({
         account_number: accountNumber,
-        bank_code: bankName,
+        bank_code: bankCode,
       });
     }
-  }, [accountNumber, bankName]);
+  };
 
   return (
-    <Box width={"full"} padding={"6"} bg={mainBackgroundColor}>
+    <Box
+      w="full"
+      px="5"
+      pb="6"
+      pt="2"
+      bg={mainBackgroundColor}
+      fontFamily="var(--font-raleway), Raleway, sans-serif"
+    >
       <AccountList withdraw={withdraw} loading={loading} />
-      <Text>Bank Name</Text>
-      <Select
-        onChange={(e) => setBankName(e.target.value)}
-        placeholder="Select Bank"
+
+      <Formik
+        initialValues={{ bankCode: "", accountNumber: "" }}
+        validationSchema={validationSchema}
+        onSubmit={() => {
+          if (transferRecipient) {
+            withdraw(transferRecipient);
+          }
+        }}
       >
-        {data?.map((item: any, index: number) => {
-          return (
-            <option key={index} value={item?.code}>
-              {item?.name}
-            </option>
-          );
-        })}
-      </Select>
-      <Text mt={"3"}>Account Number</Text>
-      <Input
-        type="number"
-        onChange={(e) => setAccountNumber(e.target.value)}
-        placeholder="0000000000"
-      />
-      <LoadingAnimation loading={payStackMutation?.isLoading}>
-        {accountName && (
-          <Flex
-            alignItems={"center"}
-            fontSize={"12px"}
-            gap={"2"}
-            mt={"4"}
-            color={"#00F562"}
-          >
-            <GreenTick />
-            {accountName}
-          </Flex>
+        {({ values, setFieldValue, handleSubmit }) => (
+          <Form onSubmit={handleSubmit}>
+            <VStack w="full" gap="4" alignItems="stretch" mt="4">
+              <Text fontSize="14px" fontWeight="700" color={headerTextColor}>
+                Or add a new bank account
+              </Text>
+
+              <CustomSelect
+                label="Bank Name *"
+                placeholder="Select Bank"
+                options={bankOptions}
+                value={values.bankCode}
+                onChange={(code) => {
+                  setFieldValue("bankCode", code);
+                  setTransferRecipient("");
+                  setAccountName("");
+                  verifyBank(code, values.accountNumber);
+                }}
+              />
+
+              <CustomInput
+                label="Account Number *"
+                placeholder="0000000000"
+                value={values.accountNumber}
+                onValueChange={(val) => {
+                  const digits = val.replace(/\D/g, "").slice(0, 10);
+                  setFieldValue("accountNumber", digits);
+                  setTransferRecipient("");
+                  setAccountName("");
+                  if (digits.length === 10 && values.bankCode) {
+                    verifyBank(values.bankCode, digits);
+                  }
+                }}
+              />
+
+              {payStackMutation.isLoading && (
+                <Flex alignItems="center" gap="2" px="1">
+                  <Spinner size="xs" color="#5D70F9" />
+                  <Text fontSize="12.5px" color={bodyTextColor}>
+                    Verifying bank account...
+                  </Text>
+                </Flex>
+              )}
+
+              {accountName && !payStackMutation.isLoading && (
+                <Flex
+                  alignItems="center"
+                  gap="2"
+                  px="3.5"
+                  py="2.5"
+                  rounded="12px"
+                  bg={isDark ? "rgba(34, 197, 94, 0.14)" : "#DCFCE7"}
+                  color={isDark ? "#4ADE80" : "#15803D"}
+                >
+                  <CheckCircle2 size={16} />
+                  <Text fontSize="13px" fontWeight="700">
+                    {accountName}
+                  </Text>
+                </Flex>
+              )}
+
+              <CustomButton
+                type="submit"
+                text="Transfer"
+                width="full"
+                height="46px"
+                borderRadius="full"
+                isLoading={loading}
+                isDisabled={loading || !transferRecipient}
+              />
+            </VStack>
+          </Form>
         )}
-      </LoadingAnimation>
-      <CustomButton
-        isLoading={loading}
-        disable={loading || !transferRecipient}
-        onClick={() => withdraw(transferRecipient)}
-        text="Transfer"
-        mt={"5"}
-      />
+      </Formik>
     </Box>
   );
 }
-
-export default AddBankInfo;
