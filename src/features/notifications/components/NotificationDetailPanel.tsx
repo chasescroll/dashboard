@@ -48,6 +48,12 @@ export default function NotificationDetailPanel({
   const isDark = colorMode === "dark";
 
   const isBooking = Boolean(notification?.type?.startsWith("BOOKING_"));
+  const isServiceRequest = notification?.type === "SERVICE_REQUEST";
+  const isRentalRequest = notification?.type === "RENTAL_REQUEST";
+  const isReceipt = Boolean(
+    notification?.type?.startsWith("RECIEPT_") ||
+      notification?.type?.startsWith("RECEIPT_")
+  );
   const isEventInvite =
     notification?.type === "ADMIN_MEMBER_INVITE_REQUEST" ||
     notification?.type === "COLLABORATOR_MEMBER_INVITE_REQUEST" ||
@@ -67,7 +73,72 @@ export default function NotificationDetailPanel({
     }
   );
 
+  // Fetch service details when SERVICE_REQUEST is selected (to determine ownership)
+  const { data: serviceRes } = useQuery(
+    ["notification-service-detail", notification?.typeID],
+    () =>
+      httpService.get(`${URLS.GET_BUSINESS_SERVICES}`, {
+        params: { id: notification?.typeID },
+      }),
+    {
+      enabled: Boolean(isServiceRequest && notification?.typeID),
+    }
+  );
+
+  // Fetch rental details when RENTAL_REQUEST is selected (to determine ownership)
+  const { data: rentalRes } = useQuery(
+    ["notification-rental-detail", notification?.typeID],
+    () =>
+      httpService.get(`${URLS.RENTALS_SEARCH}`, {
+        params: { id: notification?.typeID },
+      }),
+    {
+      enabled: Boolean(isRentalRequest && notification?.typeID),
+    }
+  );
+
+  // Fetch receipt details when RECIEPT_* / RECEIPT_* is selected (to determine rental ownership)
+  const { data: receiptRes } = useQuery(
+    ["notification-receipt-detail", notification?.typeID],
+    () =>
+      httpService.get("/reciept/search", {
+        params: { id: notification?.typeID },
+      }),
+    {
+      enabled: Boolean(isReceipt && notification?.typeID),
+    }
+  );
+
   const booking = bookingRes?.data?.content?.[0] ?? null;
+  const serviceItem = serviceRes?.data?.content?.[0] ?? serviceRes?.data ?? null;
+  const rentalItem = rentalRes?.data?.content?.[0] ?? rentalRes?.data ?? null;
+  const receiptItem = receiptRes?.data?.content?.[0] ?? receiptRes?.data ?? null;
+
+  const serviceCreatorId =
+    booking?.service?.vendor?.userId ||
+    booking?.service?.vendorID ||
+    booking?.vendor?.userId ||
+    booking?.vendorID ||
+    serviceItem?.vendor?.userId ||
+    serviceItem?.vendorID ||
+    serviceItem?.creator?.userId ||
+    null;
+
+  const rentalCreatorId =
+    rentalItem?.creator?.userId ||
+    rentalItem?.userId ||
+    receiptItem?.rental?.creator?.userId ||
+    receiptItem?.rental?.userId ||
+    receiptItem?.vendor?.userId ||
+    receiptItem?.vendorID ||
+    null;
+
+  const isServiceOwner = Boolean(
+    userId && serviceCreatorId && String(serviceCreatorId) === String(userId)
+  );
+  const isRentalOwner = Boolean(
+    userId && rentalCreatorId && String(rentalCreatorId) === String(userId)
+  );
 
   // Booking accept / decline
   const bookingAction = useMutation({
@@ -219,11 +290,10 @@ export default function NotificationDetailPanel({
   const bookingCharge = Number(booking?.additionalCharge ?? 0);
   const bookingTotal = Number(booking?.totalPrice ?? bookingPrice + bookingCharge);
 
-  const target = resolveNotificationTarget(
-    notification,
-    userId,
-    booking?.service?.id
-  );
+  const target = resolveNotificationTarget(notification, userId, {
+    isServiceOwner,
+    isRentalOwner,
+  });
 
   const handleNavigate = () => {
     if (!target) return;

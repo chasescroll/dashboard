@@ -127,15 +127,20 @@ function withToken(url: string): string {
   return `${url}${sep}token=${encodeURIComponent(token)}`;
 }
 
+export interface NotificationTargetOptions {
+  isServiceOwner?: boolean;
+  isRentalOwner?: boolean;
+}
+
 /**
- * Routes any Event, Service, Rental, Kiosk/Receipt, or Fundraising notification
+ * Routes any Event, Service/Booking, Rental/Receipt, or Fundraising notification
  * to chasescrolleventpage (NEXT_PUBLIC_EVENTPAGE_URL), and social/chat/community
  * notifications to their in-app dashboard routes.
  */
 export function resolveNotificationTarget(
   notification: INotification,
   currentUserId?: string,
-  bookingServiceId?: string
+  options?: NotificationTargetOptions
 ): NotificationTarget | null {
   const type = notification?.type;
   const typeID = notification?.typeID;
@@ -171,40 +176,33 @@ export function resolveNotificationTarget(
     };
   }
 
-  // 3. Services & Bookings -> NEXT_PUBLIC_EVENTPAGE_URL/product/details/service/{id} or /product/kiosk?type=mybooking
+  // 3. Services & Bookings -> if service is created by user: ?type=myrequest, else: ?type=mybooking
   if (type === "SERVICE_REQUEST" || type.startsWith("BOOKING_")) {
-    const targetId = bookingServiceId || typeID;
-    const base = targetId
-      ? buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "myrequest" })
-      : buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "mybooking" });
+    const isOwner = Boolean(options?.isServiceOwner);
+    const base = isOwner
+      ? buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "myrequest", typeId: typeID })
+      : buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "mybooking", typeId: typeID });
     return {
       url: withToken(base),
       isExternal: true,
-      label: type.startsWith("BOOKING_") ? "View Booking Details" : "View Service",
+      label: isOwner ? "View My Requests" : "View My Bookings",
     };
   }
 
-  // 4. Rentals -> NEXT_PUBLIC_EVENTPAGE_URL/product/details/rental/{id}
-  if (type === "RENTAL_REQUEST") {
-    const base = typeID
-      ? EXTERNAL_LINKS.RENTAL_PAGE_DETAIL(typeID)
-      : buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "myrental" });
+  // 4. Rentals & Receipts -> if rental is created by user: ?type=vendorreciept, else: ?type=myreciept
+  if (
+    type === "RENTAL_REQUEST" ||
+    type.startsWith("RECIEPT_") ||
+    type.startsWith("RECEIPT_")
+  ) {
+    const isOwner = Boolean(options?.isRentalOwner);
+    const base = isOwner
+      ? buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "vendorreciept", typeId: typeID })
+      : buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "myreciept", typeId: typeID });
     return {
       url: withToken(base),
       isExternal: true,
-      label: "View Rental",
-    };
-  }
-
-  // 5. Kiosk / Receipts -> NEXT_PUBLIC_EVENTPAGE_URL/product/details/kiosk/{id}
-  if (type.startsWith("RECIEPT_") || type.startsWith("RECEIPT_")) {
-    const base = typeID
-      ? EXTERNAL_LINKS.KIOSK_PAGE_DETAIL(typeID)
-      : buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk");
-    return {
-      url: withToken(base),
-      isExternal: true,
-      label: "View Order",
+      label: isOwner ? "View Vendor Receipts" : "View My Receipts",
     };
   }
 
