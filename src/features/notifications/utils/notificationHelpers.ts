@@ -80,9 +80,8 @@ export function isTodayTimestamp(timestamp?: number): boolean {
 }
 
 export function formatNotificationTitle(notification: INotification): string {
-  const senderName = `${notification?.createdBy?.firstName ?? ""} ${
-    notification?.createdBy?.lastName ?? ""
-  }`.trim();
+  const senderName = `${notification?.createdBy?.firstName ?? ""} ${notification?.createdBy?.lastName ?? ""
+    }`.trim();
 
   let title = notification?.title || "Notification";
   if (title === "New message" && senderName) {
@@ -96,9 +95,8 @@ export function formatNotificationTitle(notification: INotification): string {
 }
 
 export function formatNotificationMessage(notification: INotification): string {
-  const senderName = `${notification?.createdBy?.firstName ?? ""} ${
-    notification?.createdBy?.lastName ?? ""
-  }`.trim();
+  const senderName = `${notification?.createdBy?.firstName ?? ""} ${notification?.createdBy?.lastName ?? ""
+    }`.trim();
   const msg = notification?.message || "";
 
   if (
@@ -177,7 +175,7 @@ export function resolveNotificationTarget(
   if (type === "SERVICE_REQUEST" || type.startsWith("BOOKING_")) {
     const targetId = bookingServiceId || typeID;
     const base = targetId
-      ? EXTERNAL_LINKS.SERVICE_PAGE_DETAIL(targetId)
+      ? buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "myrequest" })
       : buildUrl(BASE_URLS.EVENT_PAGE, "/product/kiosk", { type: "mybooking" });
     return {
       url: withToken(base),
