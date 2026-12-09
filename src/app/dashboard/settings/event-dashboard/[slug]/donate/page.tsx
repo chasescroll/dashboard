@@ -1,11 +1,7 @@
 "use client"
-import DashboardDonation from '@/components/settings_component/event_dashboard_component/dashboard_donation'
-import DashboardRefund from '@/components/settings_component/event_dashboard_component/dashboard_refund'
-import useCustomTheme from '@/hooks/useTheme'
-import { Box, Flex, Text } from '@chakra-ui/react'
-import { useRouter } from 'next/navigation'
-import React, { use } from 'react';
-import { BsChevronLeft } from 'react-icons/bs'
+import DashboardDonation from '@/features/settings/components/event_dashboard_component/dashboard_donation'
+import { Box } from '@chakra-ui/react'
+import { use } from 'react'
 
 function Page(props: { params: Promise<{ slug: string }> }) {
     const params = use(props.params);

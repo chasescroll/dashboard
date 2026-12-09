@@ -1,53 +1,80 @@
-'use client';
-import MainArea from '@/components/Chat/MainArea';
-import Sidebar from '@/components/Chat/Sidebar';
-import { useChatPageState } from '@/components/Chat/state';
-import useCustomTheme from '@/hooks/useTheme';
-import { Box, HStack, useColorMode, VStack } from '@chakra-ui/react';
-import React from 'react'
+"use client";
 
-function Chat() {
-  const { activeChat } = useChatPageState((state) => state);
-  const {
-    bodyTextColor,
-    primaryColor,
-    secondaryBackgroundColor,
-    mainBackgroundColor,
-    borderColor,
-} = useCustomTheme();
-const { colorMode, toggleColorMode } = useColorMode();
+import React, { useEffect } from "react";
+import { Box, Flex } from "@chakra-ui/react";
+import { useSearchParams } from "next/navigation";
+import MainArea from "@/features/chat/components/MainArea";
+import Sidebar from "@/features/chat/components/Sidebar";
+import { useChatPageState } from "@/features/chat/components/state";
+import { useColorMode } from "@/components/ui/color-mode";
+
+export default function Chat() {
+  const { activeChat, setAll } = useChatPageState((state) => state);
+  const searchParams = useSearchParams();
+  const activeID = searchParams?.get("activeID");
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+
+  // When activeID is cleared from the URL (e.g. after deleting a chat or pressing Back),
+  // guarantee the chat area stays in its empty state.
+  const prevActiveIdRef = React.useRef<string | null>(activeID ?? null);
+  useEffect(() => {
+    if (prevActiveIdRef.current && !activeID) {
+      setAll({
+        activeChat: null,
+        messages: [],
+        pageNumber: 0,
+        hasNext: false,
+      });
+    }
+    prevActiveIdRef.current = activeID ?? null;
+  }, [activeID, setAll]);
+
+  const cardBg = isDark ? "#181A20" : "#FFFFFF";
+  const cardBorder = isDark
+    ? "rgba(255,255,255,0.08)"
+    : "rgba(15,23,42,0.08)";
 
   return (
-    <HStack flex={1} width={'100%'} height='' spacing={0} padding='5px' >
-        {/* BIG SCREEN */}
-        <HStack width='100%' height='100%' display={['none', 'flex']} spacing={0} alignItems={'flex-start'}>
-
-          <Box flex={0.25} overflow={'hidden'} height='100%' borderRightColor={borderColor} borderRightWidth={activeChat !== null ?'0.5px':'0px'}  bg={mainBackgroundColor} >
-            <Sidebar />
-          </Box>
-          <Box flex={0.75} overflow={'hidden'} height={['100%', '100%']} borderWidth={activeChat !== null ? 0:0.5}  borderColor={colorMode === 'light' ? 'brand.chasescrollButtonBlue':borderColor}  borderRadius={activeChat !== null ? '0px':'20px'}>
-            <MainArea />
-          </Box>
-
-        </HStack>
-        
-        {/* SMALL SCREEN */}
-        <HStack flex={1} width='100%' height='100%' display={['flex', 'none']} alignItems={'flex-start'}>
-          { activeChat === null && (
-            <Box width={'100%'} height={'100%'} borderRightColor={'lightgrey'} bg={mainBackgroundColor}  borderRightWidth={activeChat !== null ?'1px':'0px'} >
-              <Sidebar />
-          </Box>
-          )}
-        {
-          activeChat !== null && (
-            <VStack spacing={0} flex={1} height='100%' borderWidth={activeChat !== null ? 0:1}  borderColor={'brand.chasescrollButtonBlue'}  borderRadius={activeChat !== null ? '0px':'20px'}>
-                <MainArea />
-            </VStack>
-          )
+    <Flex w="full" h="full" p={["0", "0", "4"]} overflow="hidden">
+      <Flex
+        w="full"
+        h="full"
+        bg={cardBg}
+        rounded={["0px", "0px", "22px"]}
+        borderWidth={["0px", "0px", "1px"]}
+        borderColor={cardBorder}
+        boxShadow={
+          isDark
+            ? "0 8px 30px rgba(0, 0, 0, 0.3)"
+            : "0 4px 24px rgba(15, 23, 42, 0.05)"
         }
-        </HStack>
-    </HStack>
-  )
-}
+        overflow="hidden"
+      >
+        {/* Sidebar: always visible on desktop, visible on mobile only when no chat is active */}
+        <Box
+          display={{ base: activeChat === null ? "block" : "none", md: "block" }}
+          w={{ base: "full", md: "320px", lg: "360px" }}
+          flexShrink={0}
+          h="full"
+          borderRightWidth={{ base: "0px", md: "1px" }}
+          borderRightColor={cardBorder}
+          overflow="hidden"
+        >
+          <Sidebar />
+        </Box>
 
-export default Chat
+        {/* Main chat area: always visible on desktop, visible on mobile only when a chat is active */}
+        <Box
+          display={{ base: activeChat === null ? "none" : "block", md: "block" }}
+          flex="1"
+          minW="0"
+          h="full"
+          overflow="hidden"
+        >
+          <MainArea />
+        </Box>
+      </Flex>
+    </Flex>
+  );
+}

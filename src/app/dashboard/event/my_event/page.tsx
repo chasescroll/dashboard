@@ -1,12 +1,11 @@
 'use client' 
-import MobileCard from '@/components/sharedComponent/event_card/mobileCard' 
-import LoadingAnimation from '@/components/sharedComponent/loading_animation'
-import useSearchStore from '@/global-state/useSearchData'
-import { useDetails } from '@/global-state/useUserDetails'
-import InfiniteScrollerComponent from '@/hooks/infiniteScrollerComponent'
-import { URLS } from '@/services/urls'
-import { Box, Flex, Grid } from '@chakra-ui/react'
-import React from 'react'
+import MobileCard from '@/components/shared/event_card/mobileCard'
+import LoadingAnimation from '@/components/shared/loadingAnimation'
+import useSearchStore from '@/store/useSearchData'
+import { useDetails } from '@/store/useUserDetails'
+import InfiniteScrollerComponent from '@/hooks/useInfiniteScroller'
+import { URLS } from '@/constants/urls'
+import { Box,Flex,Grid } from '@chakra-ui/react'
 
 interface Props { }
 

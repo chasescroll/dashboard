@@ -1,16 +1,17 @@
 "use client";
-import CreateEventHeader from "@/components/create_event_component/create_event_header";
-import EventInformation from "@/components/create_event_component/event_information";
-import EventTheme from "@/components/create_event_component/event_theme";
-import EventTicket from "@/components/create_event_component/event_ticket";
-import LoadingAnimation from "@/components/sharedComponent/loading_animation";
-import useEventStore, { CreateEvent } from "@/global-state/useCreateEventState";
+import CreateEventHeader from "@/features/createEvent/components/create_event_header";
+import EventInformation from "@/features/createEvent/components/event_information";
+import EventTheme from "@/features/createEvent/components/event_theme";
+import EventTicket from "@/features/createEvent/components/event_ticket";
+import LoadingAnimation from "@/components/shared/loadingAnimation";
+import useEventStore,{ CreateEvent } from "@/store/useCreateEventState";
 import useCustomTheme from "@/hooks/useTheme";
-import { IUser } from "@/models/User";
-import httpService from "@/utils/httpService";
-import { Box, Flex, useColorMode, useToast } from "@chakra-ui/react";
-import React, { useState, use } from "react";
-import { focusManager, useQuery } from "react-query";
+import { IUser } from "@/types/user";
+import httpService from "@/lib/httpService";
+import { Box,Flex } from "@chakra-ui/react";
+import { useColorMode,useToast } from "@/lib/chakraCompat";
+import React,{ use } from "react";
+import { focusManager,useQuery } from "@/lib/queryCompat";
 
 interface Props { }
 

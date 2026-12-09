@@ -1,38 +1,62 @@
-'use client'
-import ExploreCarousel from '@/components/explore_component/carousel'
-import SugestedUserSection from '@/components/explore_component/suggestedusersection'
-import { useDetails } from '@/global-state/useUserDetails'
-import { Box, Flex, Text, useColorMode } from '@chakra-ui/react'
-import React from 'react'
+"use client";
+
+import { Box, Flex, Text } from "@chakra-ui/react";
+import ExploreCarousel from "@/features/explore/components/carousel";
+import SugestedUserSection from "@/features/explore/components/suggestedusersection";
+import SearchBar from "@/features/explore/components/searchbar";
+import { useDetails } from "@/store/useUserDetails";
 import useCustomTheme from "@/hooks/useTheme";
-import SearchBar from '@/components/explore_component/searchbar'
 
-function Explore() {
-
+export default function Explore() {
   const { firstName, lastName } = useDetails((state) => state);
+  const { headerTextColor, bodyTextColor } = useCustomTheme();
 
-  const {
-    bodyTextColor,
-    primaryColor,
-    secondaryBackgroundColor,
-    mainBackgroundColor,
-    borderColor,
-  } = useCustomTheme();
-  const { colorMode, toggleColorMode } = useColorMode();
+  const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
 
   return (
-    <Box width={"full"} px={"6"} overflowX={"hidden"} >
-      <Box py={"6"} >
-        <Text fontSize={"24px"} fontWeight={"medium"} >Hello {firstName + " " + lastName}</Text>
-        <Text fontWeight={"bold"} color={"brand.chasescrollBlue"} mt={"2"} >Top Events</Text>
-      </Box>
-      <Box pb={"8"} display={["flex", "flex", "flex", "none", "none"]} >
-        <SearchBar />
-      </Box>
-      <ExploreCarousel />
-      <SugestedUserSection />
-    </Box>
-  )
-}
+    <Flex
+      w="full"
+      minH="full"
+      justifyContent="center"
+      overflowY="auto"
+      overflowX="hidden"
+    >
+      <Flex
+        w="full"
+        maxW="1120px"
+        px={["4", "5", "6"]}
+        pt={["5", "6", "8"]}
+        pb="20"
+        flexDir="column"
+        gap={["6", "7", "8"]}
+      >
+        {/* Welcome Header */}
+        <Flex flexDir="column" gap="1">
+          <Text
+            fontSize={["22px", "26px", "28px"]}
+            fontWeight="800"
+            color={headerTextColor}
+            letterSpacing="-0.02em"
+            lineHeight="1.2"
+          >
+            {fullName ? `Explore, ${fullName}` : "Explore"}
+          </Text>
+          <Text fontSize="13.5px" color={bodyTextColor}>
+            Discover top events and connect with people across Chasescroll
+          </Text>
+        </Flex>
 
-export default Explore
+        {/* Mobile Search Bar */}
+        {/* <Box w="full" display={["block", "block", "block", "none"]}>
+          <SearchBar />
+        </Box> */}
+
+        {/* Top Events */}
+        <ExploreCarousel />
+
+        {/* People You May Know */}
+        <SugestedUserSection />
+      </Flex>
+    </Flex>
+  );
+}

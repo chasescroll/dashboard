@@ -1,10 +1,11 @@
 "use client"
-import CreateDonationHeader from '@/components/create_donation/create_donation_header';
-import DonationTheme from '@/components/create_donation/donation_theme';
-import useDonationStore from '@/global-state/useDonationState';
+import CreateDonationHeader from '@/features/createFundraising/components/create_donation_header';
+import DonationTheme from '@/features/createFundraising/components/donation_theme';
+import useDonationStore from '@/store/useDonationState';
 import useCustomTheme from '@/hooks/useTheme';
-import { Box, Flex, useColorMode } from '@chakra-ui/react'
-import React, { useEffect } from 'react'
+import { Box,Flex } from '@chakra-ui/react';
+import { useColorMode } from '@/lib/chakraCompat';
+import { useEffect } from 'react';
 
 export default function CreateDonation() {
 

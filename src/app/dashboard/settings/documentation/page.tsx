@@ -1,32 +1,16 @@
 "use client";
 
-import { useDetails } from "@/global-state/useUserDetails";
+import { useDetails } from "@/store/useUserDetails";
 import {
-    Box,
-    Button,
-    Code,
-    Container,
-    Flex,
-    FormControl,
-    FormLabel,
-    Heading,
-    Input,
-    Select,
-    Text,
-    Textarea,
-    useClipboard,
-    useToast,
-    VStack,
-    IconButton,
-    InputRightElement,
-    InputGroup,
-    HStack
+Box,Button,Code,Container,Flex,Heading,Input,Text,Textarea,VStack,IconButton,HStack
 } from "@chakra-ui/react";
-import { FiInfo } from 'react-icons/fi'
-import { Copy, ArrowLeft2 } from 'iconsax-react';
-import React, { useState } from "react";
+import { useClipboard } from "@/lib/chakraCompat";
+import { FormControl,FormLabel,Select,useToast,InputRightElement,InputGroup } from "@/lib/chakraCompat";
+import { FiInfo } from 'react-icons/fi';
+import { Copy,ArrowLeft2 } from 'iconsax-react';
+import React,{ useState } from "react";
 import useCustomTheme from "@/hooks/useTheme";
-import { useRouter } from "next/navigation"
+import { useRouter } from "next/navigation";
 
 
 const TYPES = ["event", "product", "rental", "services", "fundraising"];
@@ -50,7 +34,7 @@ export default function DocumentationPage() {
         setUserId(details?.userId);
     }, [details]);
 
-    const iframeCode = `<iframe src="${baseUrl}/external/${type}/${userId}?bgColor=${bgColor}&textColor=${textColor}&cardColor=${cardColor}&brandColor=${brandColor}" width="100%" height="600" style="border:none;"></iframe>`;
+    const iframeCode = `<iframe src="${baseUrl}/external/${type}/${userId}?bgColor=${bgColor}&color=${textColor}&cardColor=${cardColor}&brandColor=${brandColor}" width="100%" height="600" style="border:none;"></iframe>`;
     const { onCopy: copyUserId } = useClipboard(userId);
     const { onCopy: copyIframe } = useClipboard(iframeCode);
 
@@ -65,7 +49,7 @@ export default function DocumentationPage() {
 
     return (
         <Container maxW="4xl" py={10} overflowY={'auto'} pb='100px' backgroundColor={mainBackgroundColor}>
-            <VStack spacing={8} align="stretch">
+            <VStack gap={8} align="stretch">
                 <ArrowLeft2 size={'30'} onClick={() => router.back()} style={{ marginBottom: '20px', cursor: 'pointer' }} color="black" />
                 <Box>
                     <Heading as="h1" size="xl" mb={2}>
@@ -102,7 +86,7 @@ export default function DocumentationPage() {
                     </Box>
                 </FormControl>
 
-                <HStack width='100%' spacing={5}>
+                <HStack width='100%' gap={5}>
                     {/* Color Selectors */}
                     <FormControl>
                         <FormLabel>Background Color</FormLabel>
@@ -132,7 +116,7 @@ export default function DocumentationPage() {
                     </FormControl>
                 </HStack>
 
-                <HStack width='100%' spacing={5}>
+                <HStack width='100%' gap={5}>
                     <FormControl>
                         <FormLabel>Card Color</FormLabel>
                         <Input
@@ -215,7 +199,6 @@ export default function DocumentationPage() {
                         <Box ml='10px' mt='10px'>
                             <IconButton
                                 aria-label="Info"
-                                icon={<FiInfo size="25px" />}
                                 onClick={() =>
                                     toast({
                                         title: "Snapshot Information",
@@ -226,7 +209,9 @@ export default function DocumentationPage() {
                                         position: "top"
                                     })
                                 }
-                            />
+                            >
+                                <FiInfo size="25px" />
+                            </IconButton>
                         </Box>
                     </Flex>
                 </FormControl>
@@ -237,7 +222,7 @@ export default function DocumentationPage() {
                     <Box border="1px solid" borderColor="gray.200" borderRadius="16px" overflow="hidden" position={'relative'}>
                         <Box position="absolute" width='100%' height="100%" backgroundColor="transparent"></Box>
                         <iframe
-                            src={`${baseUrl}/external/${type}/${userId}?bgColor=${bgColor}&textColor=${textColor}&cardColor=${cardColor}&brandColor=${brandColor}`}
+                            src={`${baseUrl}/external/${type}/${userId}?bgColor=${bgColor}&color=${textColor}&cardColor=${cardColor}&brandColor=${brandColor}`}
                             width="100%"
                             height="400"
                             style={{ border: "none" }}

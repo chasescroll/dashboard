@@ -1,17 +1,17 @@
 "use client"
-import DonationItemGroup from '@/components/donation/donationItemGroup'
-import DonationItemList from '@/components/donation/donationItemList'
-import SelectDonationPage from '@/components/donation/select_donation_page'
-import CustomButton from '@/components/general/Button'
-import Fundpaystack from '@/components/settings_component/payment_component/card_tabs/fund_wallet/fundpaystack'
-import { FundraisingIcon } from '@/components/svg'
-import useDonationStore from '@/global-state/useDonationState'
-import usePaystackStore from '@/global-state/usePaystack'
-import useSearchStore from '@/global-state/useSearchData'
+import DonationItemGroup from '@/features/fundraising/components/donationItemGroup'
+import SelectDonationPage from '@/features/fundraising/components/select_donation_page'
+import CustomButton from '@/components/custom/customButton'
+import Fundpaystack from '@/features/settings/components/payment_component/card_tabs/fund_wallet/fundpaystack'
+import { FundraisingIcon } from '@/svg'
+import useDonationStore from '@/store/useDonationState'
+import usePaystackStore from '@/store/usePaystack'
+import useSearchStore from '@/store/useSearchData'
 import useCustomTheme from '@/hooks/useTheme'
-import { Box, Flex, Input, InputGroup, InputLeftElement, Text } from '@chakra-ui/react'
-import { usePathname, useRouter } from 'next/navigation'
-import React, { useEffect } from 'react'
+import { Box,Flex,Input,Text } from '@chakra-ui/react'
+import { InputGroup,InputLeftElement } from '@/lib/chakraCompat'
+import { usePathname,useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { IoSearchOutline } from 'react-icons/io5'
 
 export default function Donation() {
@@ -66,7 +66,7 @@ export default function Donation() {
                         <InputLeftElement pointerEvents='none'>
                             <IoSearchOutline size={"25px"} />
                         </InputLeftElement>
-                        <Input width={["full", "full", "361px"]} value={search} onChange={(e) => setSearchValue(e.target.value)} type="search" borderColor={borderColor} rounded={"12px"} focusBorderColor={'brand.chasescrollBlue'} _placeholder={{ color: bodyTextColor }} bgColor={secondaryBackgroundColor} placeholder={'Search for fundraising'} />
+                        <Input width={["full", "full", "361px"]} value={search} onChange={(e) => setSearchValue(e.target.value)} type="search" borderColor={borderColor} rounded={"12px"} _placeholder={{ color: bodyTextColor }} bgColor={secondaryBackgroundColor} placeholder={'Search for fundraising'} />
                     </InputGroup>
                 </Box>
                 <CustomButton ml={"auto"} mr={"4"} onClick={() => router?.push("/dashboard/donation/create")} text={"Create Fundraising"} px={"4"} height={"45px"} fontSize={"sm"} borderRadius={"32px"} fontWeight={"600"} width={"fit-content"} />

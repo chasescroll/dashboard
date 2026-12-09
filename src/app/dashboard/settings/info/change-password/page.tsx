@@ -1,137 +1,194 @@
-'use client';
-import { CustomInput } from '@/components/Form/CustomInput'
-import CustomText from '@/components/general/Text'
-import { useForm } from '@/hooks/useForm'
-import { URLS } from '@/services/urls';
-import { changePasswordSchema } from '@/services/validations'
-import httpService from '@/utils/httpService';
-import { HStack, VStack, Image, Button, useToast, useColorMode } from '@chakra-ui/react'
-import { ArrowLeft2 } from 'iconsax-react'
-import React from 'react'
-import { useMutation } from 'react-query';
-import { useRouter } from 'next/navigation';
-import useCustomTheme from '@/hooks/useTheme';
+"use client";
 
-function ChangePassword() {
-    const toast = useToast();
-    const router = useRouter();
+import React, { useState } from "react";
+import { Box, Flex, VStack } from "@chakra-ui/react";
+import { Form, Formik } from "formik";
+import * as Yup from "yup";
+import { Eye, EyeOff, KeyRound } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/lib/chakraCompat";
+import { useColorMode } from "@/components/ui/color-mode";
+import { useMutation } from "@/lib/queryCompat";
+import { URLS } from "@/constants/urls";
+import httpService from "@/lib/httpService";
+import useCustomTheme from "@/hooks/useTheme";
+import {
+  CustomButton,
+  CustomFormShell,
+  CustomInput,
+} from "@/components/custom";
 
-    const {
-        bodyTextColor,
-        primaryColor,
-        secondaryBackgroundColor,
-        mainBackgroundColor,
-        borderColor,
-    } = useCustomTheme();
-    const { colorMode, toggleColorMode } = useColorMode();
-
-    const { renderForm } = useForm({
-        defaultValues: {
-            oldPassword: '',
-            newPassword: '',
-            confirmPassword: '',
-        },
-        validationSchema: changePasswordSchema,
-        submit: (data: {
-            oldPassword: string,
-            newPassword: string,
-            confirmPassword: string,
-        }) => {
-            console.log(data);
-            const obj = {
-                oldPassword: data.oldPassword,
-                newPassword: data.newPassword,
-            }
-            if (data?.oldPassword === data?.newPassword) {
-                toast({
-                    title: 'Error',
-                    description: 'The new password cannot be the same as the old password.',
-                    status: 'error',
-                    position: 'top-right',
-                    duration: 3000,
-                    isClosable: true,
-                });
-            } else {
-                mutate(obj);
-            }
-        }
-    });
-
-    const { isLoading, mutate } = useMutation({
-        mutationFn: (data: any) => httpService.put(`${URLS.CHANGE_PASSWORD}`, data),
-        onSuccess: (data: any) => {
-            console.log(data?.data);
-            if (data?.data?.statusCode === 1) {
-                toast({
-                    title: 'Error',
-                    description: data?.data?.statusDescription + ", Incorrect Old Password",
-                    status: 'error',
-                    position: 'top-right',
-                    duration: 3000,
-                    isClosable: true,
-                });
-            } else {
-                toast({
-                    title: 'Success',
-                    description: 'Your password has been changed',
-                    status: 'success',
-                    position: 'top-right',
-                    duration: 3000,
-                    isClosable: true,
-                });
-            }
-
-        },
-        onError: () => {
-            toast({
-                title: 'Error',
-                description: 'An error occured while changing your password.',
-                status: 'error',
-                position: 'top-right',
-                duration: 3000,
-                isClosable: true,
-            });
-        }
-    })
-    return renderForm(
-        <VStack width='100%' height={'100%'} bg={mainBackgroundColor}>
-            <HStack width={'100%'} height={'50px'} paddingLeft={'20px'}>
-                <ArrowLeft2 size='25px' color={bodyTextColor} variant='Outline' onClick={() => router.back()} />
-                <CustomText fontSize={'20px'} fontFamily={'DM-Bold'} color={bodyTextColor}>New Password</CustomText>
-            </HStack>
-
-            <HStack width='100%' flex='1' pb={"10"} justifyContent={'center'}>
-                <VStack maxW={"400px"} width={['100%']} height='100%' alignItems={'center'} spacing={5} paddingX={'20px'}>
-
-                    {/* HEADER */}
-                    <VStack>
-                        <Image alt='piic' src='/assets/images/chasescroll-logo.png' width={'80px'} height={'80px'} objectFit={'contain'} />
-                        <CustomText color={'brand.chasescrollBlue'} fontFamily={'DM-Bold'} fontSize={'20px'}>Chasescroll</CustomText>
-                    </VStack>
-
-                    <VStack spacing={0} width='100%' alignItems={'flex-start'}>
-                        <CustomText fontFamily={'DM-Bold'} fontSize={'16px'}>Old Password</CustomText>
-                        <CustomInput placeholder='' type='password' isPassword name='oldPassword' />
-                    </VStack>
-
-                    <VStack spacing={0} width='100%' alignItems={'flex-start'}>
-                        <CustomText fontFamily={'DM-Bold'} fontSize={'16px'}>New Password</CustomText>
-                        <CustomInput placeholder='' type='password' isPassword name='newPassword' />
-                    </VStack>
-
-                    <VStack spacing={0} width='100%' alignItems={'flex-start'}>
-                        <CustomText fontFamily={'DM-Bold'} fontSize={'16px'}>Confirm Password</CustomText>
-                        <CustomInput placeholder='' type='password' isPassword name='confirmPassword' />
-                    </VStack>
-
-                    <Button isLoading={isLoading} type='submit' variant={'outline'} outlineColor={'brand.chasescrollButtonBlue'} width={'100%'} height={'30px'} borderWidth={'0px'} color={bodyTextColor}>
-                        Submit
-                    </Button>
-
-                </VStack>
-            </HStack>
-        </VStack>
-    )
+interface ChangePasswordValues {
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
 
-export default ChangePassword
+const validationSchema = Yup.object({
+  oldPassword: Yup.string().required("Current password is required"),
+  newPassword: Yup.string()
+    .min(6, "Password must be at least 6 characters")
+    .notOneOf(
+      [Yup.ref("oldPassword")],
+      "New password cannot be the same as the current password"
+    )
+    .required("New password is required"),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref("newPassword")], "Passwords must match")
+    .required("Please confirm your new password"),
+});
+
+export default function ChangePasswordPage() {
+  const toast = useToast();
+  const router = useRouter();
+  const { primaryColor, bodyTextColor } = useCustomTheme();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+
+  const [showOld, setShowOld] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const { isLoading, mutate } = useMutation({
+    mutationFn: (data: { oldPassword: string; newPassword: string }) =>
+      httpService.put(`${URLS.CHANGE_PASSWORD}`, data),
+    onSuccess: (res: any) => {
+      if (res?.data?.statusCode === 1) {
+        toast({
+          title: "Error",
+          description: `${res?.data?.statusDescription || "Incorrect current password"}`,
+          status: "error",
+          position: "top-right",
+          duration: 3000,
+          isClosable: true,
+        });
+      } else {
+        toast({
+          title: "Password updated",
+          description: "Your password has been changed successfully.",
+          status: "success",
+          position: "top-right",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "An error occurred while changing your password.",
+        status: "error",
+        position: "top-right",
+        duration: 3000,
+        isClosable: true,
+      });
+    },
+  });
+
+  const renderToggleIcon = (shown: boolean, toggle: () => void) => (
+    <Box
+      role="button"
+      tabIndex={0}
+      cursor="pointer"
+      color={bodyTextColor}
+      onClick={toggle}
+    >
+      {shown ? <EyeOff size={17} /> : <Eye size={17} />}
+    </Box>
+  );
+
+  return (
+    <Box
+      w="full"
+      h="full"
+      overflowY="auto"
+      fontFamily="var(--font-raleway), Raleway, sans-serif"
+    >
+      <Formik<ChangePasswordValues>
+        initialValues={{
+          oldPassword: "",
+          newPassword: "",
+          confirmPassword: "",
+        }}
+        validationSchema={validationSchema}
+        onSubmit={(values, { resetForm }) => {
+          mutate(
+            {
+              oldPassword: values.oldPassword,
+              newPassword: values.newPassword,
+            },
+            {
+              onSuccess: (res: any) => {
+                if (res?.data?.statusCode !== 1) {
+                  resetForm();
+                }
+              },
+            }
+          );
+        }}
+      >
+        {({ handleSubmit }) => (
+          <Form onSubmit={handleSubmit}>
+            <CustomFormShell
+              title="Change Password"
+              subtitle="Use a strong password to keep your account protected."
+              onBack={() => router.back()}
+              maxW="560px"
+            >
+              <VStack w="full" gap="5" alignItems="stretch">
+                <Flex
+                  w="48px"
+                  h="48px"
+                  rounded="14px"
+                  bg={isDark ? "rgba(93,112,249,0.18)" : "#EEF0FF"}
+                  color={primaryColor}
+                  alignItems="center"
+                  justifyContent="center"
+                >
+                  <KeyRound size={22} />
+                </Flex>
+
+                <CustomInput
+                  name="oldPassword"
+                  label="Current Password *"
+                  type={showOld ? "text" : "password"}
+                  placeholder="Enter current password"
+                  hasBackIcon
+                  iconback={renderToggleIcon(showOld, () => setShowOld((p) => !p))}
+                />
+
+                <CustomInput
+                  name="newPassword"
+                  label="New Password *"
+                  type={showNew ? "text" : "password"}
+                  placeholder="Enter new password"
+                  hasBackIcon
+                  iconback={renderToggleIcon(showNew, () => setShowNew((p) => !p))}
+                />
+
+                <CustomInput
+                  name="confirmPassword"
+                  label="Confirm New Password *"
+                  type={showConfirm ? "text" : "password"}
+                  placeholder="Re-enter new password"
+                  hasBackIcon
+                  iconback={renderToggleIcon(showConfirm, () =>
+                    setShowConfirm((p) => !p)
+                  )}
+                />
+
+                <CustomButton
+                  type="submit"
+                  text="Update Password"
+                  width="full"
+                  height="46px"
+                  isLoading={isLoading}
+                />
+              </VStack>
+            </CustomFormShell>
+          </Form>
+        )}
+      </Formik>
+    </Box>
+  );
+}

@@ -1,4 +1,4 @@
-import React from 'react'
+import React from 'react';
 
 function useDebounce<T>(value: T, delay = 1000) {
     const [debounceValue, setDebouncedValue] = React.useState<T>(value);

@@ -1,30 +1,22 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Raleway } from "next/font/google";
 import "./globals.css";
-import { Providers } from "./Provider";
+import { Providers } from "@/components/provider/provider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const raleway = Raleway({
+  variable: "--font-raleway",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-}); 
-
 const APP_NAME = "Chasescroll";
-const APP_DEFAULT_TITLE = "Chasescroll";
-const APP_TITLE_TEMPLATE = "%s - Chasescroll App";
-const APP_DESCRIPTION = "Creating Unforgetable Memories";
-
 
 export const metadata: Metadata = {
-  title: APP_DEFAULT_TITLE,
-  description: 'Discover. Connect. Elevate Your Events',
-  manifest: '/manifest.json',
-  applicationName: 'Chasescroll'
-}
+  title: APP_NAME,
+  description: "Discover. Connect. Elevate Your Events",
+  manifest: "/manifest.json",
+  applicationName: "Chasescroll",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -34,11 +26,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <Providers>
-          {children}
-        </Providers>
+    <html lang="en" className={raleway.variable} suppressHydrationWarning>
+      <body style={{ fontFamily: raleway.style.fontFamily }}>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
