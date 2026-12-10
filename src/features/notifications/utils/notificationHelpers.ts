@@ -57,6 +57,18 @@ export const MESSAGE_NOTIFICATION_TYPES = new Set([
   "FEED_LIKE",
 ]);
 
+export const ACTIONABLE_REQUEST_TYPES = new Set([
+  "DONATION_COLLABORATOR_REQUEST",
+  "ADMIN_MEMBER_INVITE_REQUEST",
+  "COLLABORATOR_MEMBER_INVITE_REQUEST",
+  "EVENT_PR_REQUEST",
+  "BOOKING_CREATED",
+]);
+
+export function isActionableRequestNotification(type?: string): boolean {
+  return Boolean(type && ACTIONABLE_REQUEST_TYPES.has(type));
+}
+
 export function matchesNotificationFilter(
   notification: INotification,
   filter: NotificationFilterKey
