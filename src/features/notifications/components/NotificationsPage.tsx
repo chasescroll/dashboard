@@ -28,6 +28,7 @@ import {
   BOOKING_NOTIFICATION_TYPES,
   formatNotificationMessage,
   formatNotificationTitle,
+  isActionableRequestNotification,
   isTodayTimestamp,
   matchesNotificationFilter,
   NotificationFilterKey,
@@ -238,13 +239,15 @@ export default function NotificationsPage() {
   };
 
   const handleMarkAllRead = () => {
-    const ids = unreadList.map((n) => n.id);
+    const ids = unreadList
+      .filter((n) => !isActionableRequestNotification(n.type))
+      .map((n) => n.id);
     if (ids.length === 0) return;
     markAsReadMutation.mutate(ids, {
       onSuccess: () => {
         toast({
           title: "All caught up",
-          description: "All notifications marked as read.",
+          description: "All non-pending notifications marked as read.",
           status: "success",
           position: "top-right",
           duration: 3000,
@@ -257,7 +260,10 @@ export default function NotificationsPage() {
 
   const handleSelectCard = (item: INotification) => {
     setSelectedId(item.id);
-    if (item.status === "UNREAD") {
+    if (
+      item.status === "UNREAD" &&
+      !isActionableRequestNotification(item.type)
+    ) {
       handleMarkOneRead(item.id);
     }
     if (typeof window !== "undefined" && window.innerWidth < 992) {

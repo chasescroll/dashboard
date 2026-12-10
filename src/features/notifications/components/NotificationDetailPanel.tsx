@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Box, Button, Flex, HStack, Image, Spinner, Text, VStack } from "@chakra-ui/react";
 import {
   Bell,
@@ -25,6 +25,7 @@ import { capitalizeFLetter } from "@/utils/capitalLetter";
 import {
   formatNotificationMessage,
   formatNotificationTitle,
+  isActionableRequestNotification,
   resolveNotificationTarget,
 } from "@/features/notifications/utils/notificationHelpers";
 
@@ -46,13 +47,14 @@ export default function NotificationDetailPanel({
     useCustomTheme();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
+  const [showIsLoading, setShowLoading] = useState("")
 
   const isBooking = Boolean(notification?.type?.startsWith("BOOKING_"));
   const isServiceRequest = notification?.type === "SERVICE_REQUEST";
   const isRentalRequest = notification?.type === "RENTAL_REQUEST";
   const isReceipt = Boolean(
     notification?.type?.startsWith("RECIEPT_") ||
-      notification?.type?.startsWith("RECEIPT_")
+    notification?.type?.startsWith("RECEIPT_")
   );
   const isEventInvite =
     notification?.type === "ADMIN_MEMBER_INVITE_REQUEST" ||
@@ -297,7 +299,10 @@ export default function NotificationDetailPanel({
 
   const handleNavigate = () => {
     if (!target) return;
-    if (notification.status === "UNREAD") {
+    if (
+      notification.status === "UNREAD" &&
+      !isActionableRequestNotification(notification.type)
+    ) {
       onMarkRead?.(notification.id);
     }
     if (target.isExternal) {
@@ -354,10 +359,10 @@ export default function NotificationDetailPanel({
                   ? "rgba(245, 158, 11, 0.16)"
                   : "#FEF3C7"
                 : notification.status === "UNREAD"
-                ? isDark
-                  ? "rgba(93, 112, 249, 0.18)"
-                  : "#EEF0FF"
-                : subtleBg
+                  ? isDark
+                    ? "rgba(93, 112, 249, 0.18)"
+                    : "#EEF0FF"
+                  : subtleBg
             }
             color={
               needsResponse
@@ -365,8 +370,8 @@ export default function NotificationDetailPanel({
                   ? "#FBBF24"
                   : "#B45309"
                 : notification.status === "UNREAD"
-                ? primaryColor
-                : bodyTextColor
+                  ? primaryColor
+                  : bodyTextColor
             }
             fontSize="11.5px"
             fontWeight="700"
@@ -380,8 +385,8 @@ export default function NotificationDetailPanel({
             {needsResponse
               ? "Awaiting your response"
               : notification.status === "UNREAD"
-              ? "Unread"
-              : "Read"}
+                ? "Unread"
+                : "Read"}
           </Flex>
         </VStack>
 
@@ -572,8 +577,8 @@ export default function NotificationDetailPanel({
             _hover={{ bg: isDark ? "rgba(239,68,68,0.12)" : "#FEF2F2" }}
             fontSize="14px"
             fontWeight="700"
-            loading={bookingAction.isLoading}
-            onClick={() => bookingAction.mutate(false)}
+            loading={bookingAction.isLoading && showIsLoading === "1"}
+            onClick={() => { setShowLoading("1"); bookingAction.mutate(false) }}
           >
             Decline
           </Button>
@@ -586,8 +591,8 @@ export default function NotificationDetailPanel({
             _hover={{ bg: "#4B5EE8" }}
             fontSize="14px"
             fontWeight="700"
-            loading={bookingAction.isLoading}
-            onClick={() => bookingAction.mutate(true)}
+            loading={bookingAction.isLoading && showIsLoading === "2"}
+            onClick={() => { setShowLoading("2"); bookingAction.mutate(true) }}
           >
             Accept Request
           </Button>
@@ -604,8 +609,8 @@ export default function NotificationDetailPanel({
             _hover={{ bg: isDark ? "rgba(239,68,68,0.12)" : "#FEF2F2" }}
             fontSize="14px"
             fontWeight="700"
-            loading={eventResolveMutation.isLoading}
-            onClick={() => eventResolveMutation.mutate(false)}
+            loading={eventResolveMutation.isLoading && showIsLoading === "3"}
+            onClick={() => { setShowLoading("3"); eventResolveMutation.mutate(false) }}
           >
             Decline
           </Button>
@@ -618,8 +623,8 @@ export default function NotificationDetailPanel({
             _hover={{ bg: "#4B5EE8" }}
             fontSize="14px"
             fontWeight="700"
-            loading={eventResolveMutation.isLoading}
-            onClick={() => eventResolveMutation.mutate(true)}
+            loading={eventResolveMutation.isLoading && showIsLoading === "4"}
+            onClick={() => { setShowLoading("4"); eventResolveMutation.mutate(true) }}
           >
             Accept Request
           </Button>
@@ -636,8 +641,8 @@ export default function NotificationDetailPanel({
             _hover={{ bg: isDark ? "rgba(239,68,68,0.12)" : "#FEF2F2" }}
             fontSize="14px"
             fontWeight="700"
-            loading={donationResolveMutation.isLoading}
-            onClick={() => donationResolveMutation.mutate(false)}
+            loading={donationResolveMutation.isLoading && showIsLoading === "5"}
+            onClick={() => { setShowLoading("5"); donationResolveMutation.mutate(false) }}
           >
             Decline
           </Button>
@@ -650,8 +655,8 @@ export default function NotificationDetailPanel({
             _hover={{ bg: "#4B5EE8" }}
             fontSize="14px"
             fontWeight="700"
-            loading={donationResolveMutation.isLoading}
-            onClick={() => donationResolveMutation.mutate(true)}
+            loading={donationResolveMutation.isLoading && showIsLoading === "6"}
+            onClick={() => { setShowLoading("6"); donationResolveMutation.mutate(true) }}
           >
             Accept Request
           </Button>
