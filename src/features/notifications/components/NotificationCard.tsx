@@ -1,9 +1,10 @@
 import { EXTERNAL_LINKS } from "@/constants/urls";
+import { isActionableRequestNotification } from "@/features/notifications/utils/notificationHelpers";
 import CustomText from "@/components/shared/general/Text";
 import { INotification } from "@/types/notifications";
-import { Flex,Button,Text } from "@chakra-ui/react";
+import { Flex, Button, Text } from "@chakra-ui/react";
 import { useColorMode } from "@/lib/chakraCompat";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import moment from "moment";
 import { useRouter } from "next/navigation";
 import { useDetails } from "@/store/useUserDetails";
@@ -33,6 +34,7 @@ function NotificationCard({ notification }: { notification: INotification }) {
   const [show, setShow] = useState(false)
   const [selectService, setSelectService] = useState<Array<string>>([])
   const [selectRental, setSelectRental] = useState<Array<string>>([])
+  const [showIsLoading, setShowLoading] = useState("")
   const { joinEvent, rejectEvent, markAsRead, setIndex, setStatus, status, joinFundraising, rejectFundraising } = useNotificationHook()
 
   useEffect(() => {
@@ -112,7 +114,9 @@ function NotificationCard({ notification }: { notification: INotification }) {
         break;
       }
       default: {
-        markAsRead.mutate([notification.id]);
+        if (!isActionableRequestNotification(notification.type)) {
+          markAsRead.mutate([notification.id]);
+        }
         break;
       }
     }
@@ -158,28 +162,36 @@ function NotificationCard({ notification }: { notification: INotification }) {
           </Text>
         )}
         <Flex gap={["2", "4", "8"]} mt={"1"} flexDirection={["column", "row", "row"]} alignItems={["start", "start", "center"]} >
-          {((notification?.type === "ADMIN_MEMBER_INVITE_REQUEST" || notification?.type === "COLLABORATOR_MEMBER_INVITE_REQUEST" || notification?.type === "EVENT_PR_REQUEST") && status === "UNREAD") && (
+          {((notification?.type === "ADMIN_MEMBER_INVITE_REQUEST" || notification?.type === "COLLABORATOR_MEMBER_INVITE_REQUEST" || notification?.type === "EVENT_PR_REQUEST")) && (
             <Flex gap={"3"} >
-              <Button loading={joinEvent?.isLoading} disabled={joinEvent?.isLoading} onClick={() => joinEvent.mutate({
-                id: notification.typeID,
-                "resolve": true
-              })} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Accept</Button>
-              <Button loading={rejectEvent?.isLoading} disabled={rejectEvent?.isLoading} onClick={() => rejectEvent.mutate({
-                id: notification?.typeID,
-                "resolve": false
-              })} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: mainBackgroundColor }} color={primaryColor} bgColor={mainBackgroundColor} borderWidth={"1px"} borderColor={borderColor} px={"6"} >Decline</Button>
+              <Button loading={joinEvent?.isLoading && showIsLoading === "1"} disabled={joinEvent?.isLoading || showIsLoading} onClick={(e) => {
+                e.stopPropagation(); setShowLoading("1"); joinEvent.mutate({
+                  id: notification.typeID,
+                  "resolve": true
+                });
+              }} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Accept</Button>
+              <Button loading={rejectEvent?.isLoading && showIsLoading === "2"} disabled={rejectEvent?.isLoading || showIsLoading} onClick={(e) => {
+                e.stopPropagation(); setShowLoading("2"); rejectEvent.mutate({
+                  id: notification?.typeID,
+                  "resolve": false
+                });
+              }} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: mainBackgroundColor }} color={primaryColor} bgColor={mainBackgroundColor} borderWidth={"1px"} borderColor={borderColor} px={"6"} >Decline</Button>
             </Flex>
           )}
           {(notification?.type === "DONATION_COLLABORATOR_REQUEST" && status === "UNREAD") && (
             <Flex gap={"3"} >
-              <Button loading={joinFundraising?.isLoading} disabled={joinFundraising?.isLoading} onClick={() => joinFundraising.mutate({
-                id: notification.typeID,
-                accepted: true
-              })} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Accept</Button>
-              <Button loading={rejectFundraising?.isLoading} disabled={rejectFundraising?.isLoading} onClick={() => rejectFundraising.mutate({
-                id: notification?.typeID,
-                accepted: false
-              })} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: mainBackgroundColor }} color={primaryColor} bgColor={mainBackgroundColor} borderWidth={"1px"} borderColor={borderColor} px={"6"} >Decline</Button>
+              <Button loading={joinFundraising?.isLoading && showIsLoading === "3"} disabled={joinFundraising?.isLoading || showIsLoading} onClick={(e) => {
+                e.stopPropagation(); setShowLoading("3"); joinFundraising.mutate({
+                  id: notification.typeID,
+                  accepted: true
+                });
+              }} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: primaryColor }} color={"white"} bgColor={primaryColor} borderWidth={"1px"} borderColor={primaryColor} px={"6"} >Accept</Button>
+              <Button loading={rejectFundraising?.isLoading && showIsLoading === "4"} disabled={rejectFundraising?.isLoading || showIsLoading} onClick={(e) => {
+                e.stopPropagation(); setShowLoading("4"); rejectFundraising.mutate({
+                  id: notification?.typeID,
+                  accepted: false
+                });
+              }} h={"30px"} rounded={"64px"} fontSize={"12px"} w={"fit-content"} outline={"none"} _hover={{ backgroundColor: mainBackgroundColor }} color={primaryColor} bgColor={mainBackgroundColor} borderWidth={"1px"} borderColor={borderColor} px={"6"} >Decline</Button>
             </Flex>
           )}
           {(notification?.type === "SERVICE_REQUEST") && (
