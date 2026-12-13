@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "PORT=5070 next dev --turbopack",
-    "build": "next build",
-    "start": "PORT=5070 next start",
+    "dev": "node init && PORT=5070 next dev --turbopack",
+    "build": "node init && next build",
+    "start": "node init && PORT=5070 next start",
     "lint": "ESLINT_USE_FLAT_CONFIG=true eslint -c eslint.config.mjs src/constants src/lib src/store src/features src/components/custom src/components/provider src/components/dashboardLayout src/components/shared/modalLayout.tsx src/app/loading.tsx",
     "test": "vitest run",
     "test:watch": "vitest",
