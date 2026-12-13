@@ -42,20 +42,22 @@ export default function AddBankInfo({
   const isDark = colorMode === "dark";
 
   const [transferRecipient, setTransferRecipient] = React.useState("");
-  const [banks, setBanks] = React.useState<any[]>([]);
   const toast = useToast();
 
-  useQuery(["get-bank-list"], () => axios.get("https://api.paystack.co/bank"), {
-    onError: (error: any) => {
-      toast({
-        status: "error",
-        title: error?.response?.data || "Could not load bank list",
-      });
-    },
-    onSuccess: (res: any) => {
-      setBanks(res?.data?.data || []);
-    },
-  });
+  const { data: bankRes, isLoading: loadingBanks } = useQuery(
+    ["get-bank-list"],
+    () => axios.get("https://api.paystack.co/bank"),
+    {
+      onError: (error: any) => {
+        toast({
+          status: "error",
+          title: error?.response?.data || "Could not load bank list",
+        });
+      },
+    }
+  );
+
+  const banks: any[] = bankRes?.data?.data || [];
 
   const payStackMutation = useMutation({
     mutationFn: (payload: any) =>
@@ -131,8 +133,10 @@ export default function AddBankInfo({
               </Text>
 
               <CustomSelect
+                native
                 label="Bank Name *"
-                placeholder="Select Bank"
+                placeholder={loadingBanks ? "Loading banks..." : "Select Bank"}
+                disabled={loadingBanks}
                 options={bankOptions}
                 value={values.bankCode}
                 onChange={(code) => {

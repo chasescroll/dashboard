@@ -1,12 +1,14 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Box,
   createListCollection,
   Flex,
   Portal,
   Select,
   Text,
 } from "@chakra-ui/react";
+import { ChevronDown } from "lucide-react";
 import { getIn, useFormikContext } from "formik";
 import useCustomTheme from "@/hooks/useTheme";
 
@@ -35,6 +37,8 @@ export interface CustomSelectProps {
   error?: string;
   disabled?: boolean;
   includeEmptyOption?: string;
+  portalled?: boolean;
+  native?: boolean;
 }
 
 function useOptionalFormik() {
@@ -65,6 +69,8 @@ export default function CustomSelect({
   error: propError,
   disabled,
   includeEmptyOption,
+  portalled = true,
+  native = false,
 }: CustomSelectProps) {
   const {
     headerTextColor,
@@ -88,12 +94,18 @@ export default function CustomSelect({
 
   const items = useMemo(() => {
     const source = options || data || [];
-    const normalized = source
-      .filter((item) => item?.value !== undefined)
-      .map((item) => ({
-        value: String(item.value),
+    const seen = new Set<string>();
+    const normalized: CustomSelectOption[] = [];
+    for (const item of source) {
+      if (item?.value === undefined || item?.value === null) continue;
+      const val = String(item.value);
+      if (seen.has(val)) continue;
+      seen.add(val);
+      normalized.push({
+        value: val,
         label: String(item.label ?? item.value),
-      }));
+      });
+    }
     if (includeEmptyOption) {
       return [{ value: "__ALL__", label: includeEmptyOption }, ...normalized];
     }
@@ -140,6 +152,105 @@ export default function CustomSelect({
   const errorMessage =
     propError || (formikTouched && formikError ? String(formikError) : "");
 
+  if (native) {
+    return (
+      <Flex w={"full"} flexDir={"column"} gap={"1.5"}>
+        {label && (
+          <Text fontSize={"13px"} fontWeight={"600"} color={headerTextColor}>
+            {label.replace("*", "")}
+            {label.includes("*") && (
+              <span style={{ color: "#EF4444", marginLeft: "2px" }}>*</span>
+            )}
+          </Text>
+        )}
+        <Box pos="relative" w="full">
+          <select
+            name={name}
+            disabled={disabled}
+            value={currentValue}
+            onChange={(e) => handleValueChange([e.target.value])}
+            style={{
+              width: "100%",
+              height: height || "46px",
+              paddingLeft: "14px",
+              paddingRight: "36px",
+              borderRadius: rounded || "14px",
+              backgroundColor: bgColor || mainBackgroundColor,
+              color: currentValue ? color || headerTextColor : "#9CA3AF",
+              border: `${borderWidth ?? "1px"} solid ${
+                errorMessage ? "#EF4444" : propBorderColor || borderColor
+              }`,
+              fontSize: "13.5px",
+              fontWeight: 500,
+              outline: "none",
+              appearance: "none",
+              WebkitAppearance: "none",
+              cursor: disabled ? "not-allowed" : "pointer",
+              fontFamily: "var(--font-raleway), Raleway, sans-serif",
+            }}
+          >
+            <option value="">{placeholder}</option>
+            {items.map((item) => (
+              <option
+                key={item.value}
+                value={item.value === "__ALL__" ? "" : item.value}
+              >
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <Flex
+            pos="absolute"
+            right="3"
+            top="50%"
+            transform="translateY(-50%)"
+            pointerEvents="none"
+            color={headerTextColor}
+            opacity={0.7}
+          >
+            <ChevronDown size={16} />
+          </Flex>
+        </Box>
+        {errorMessage && (
+          <Text fontSize={"12px"} color={"red.500"} fontWeight={"500"} ml={"1"}>
+            {errorMessage}
+          </Text>
+        )}
+      </Flex>
+    );
+  }
+
+  const dropdownNode = (
+    <Select.Positioner zIndex={9999}>
+      <Select.Content
+        bgColor={mainBackgroundColor}
+        borderWidth={"1px"}
+        borderColor={borderColor}
+        rounded={"16px"}
+        shadow={"lg"}
+        maxH={"260px"}
+        overflowY={"auto"}
+        p={"1"}
+        zIndex={9999}
+      >
+        {collection.items.map((item) => (
+          <Select.Item
+            key={item.value}
+            item={item}
+            fontSize={"13px"}
+            color={headerTextColor}
+            px={"3"}
+            py={"2"}
+            rounded={"10px"}
+            cursor={"pointer"}
+          >
+            {item.label}
+          </Select.Item>
+        ))}
+      </Select.Content>
+    </Select.Positioner>
+  );
+
   return (
     <Flex w={"full"} flexDir={"column"} gap={"1.5"}>
       <Select.Root
@@ -149,6 +260,7 @@ export default function CustomSelect({
         variant={variant}
         size={size}
         disabled={disabled}
+        positioning={{ strategy: "fixed", sameWidth: true }}
         onValueChange={(details) => handleValueChange(details.value)}
       >
         <Select.HiddenSelect />
@@ -193,35 +305,7 @@ export default function CustomSelect({
             <Select.Indicator />
           </Select.IndicatorGroup>
         </Select.Control>
-        <Portal>
-          <Select.Positioner zIndex={6000}>
-            <Select.Content
-              bgColor={mainBackgroundColor}
-              borderWidth={"1px"}
-              borderColor={borderColor}
-              rounded={"16px"}
-              shadow={"lg"}
-              maxH={"260px"}
-              overflowY={"auto"}
-              p={"1"}
-            >
-              {collection.items.map((item) => (
-                <Select.Item
-                  key={item.value}
-                  item={item}
-                  fontSize={"13px"}
-                  color={headerTextColor}
-                  px={"3"}
-                  py={"2"}
-                  rounded={"10px"}
-                  cursor={"pointer"}
-                >
-                  {item.label}
-                </Select.Item>
-              ))}
-            </Select.Content>
-          </Select.Positioner>
-        </Portal>
+        {portalled ? <Portal>{dropdownNode}</Portal> : dropdownNode}
       </Select.Root>
 
       {errorMessage && (
