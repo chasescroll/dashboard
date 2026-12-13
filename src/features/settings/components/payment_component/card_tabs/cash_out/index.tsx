@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
 import { Form, Formik } from "formik";
 import * as Yup from "yup";
@@ -43,6 +43,12 @@ export default function CashOut({ currency }: Props) {
   const serviceFee = numericAmount * 0.03;
   const netAmount = Math.max(0, numericAmount - serviceFee);
 
+  useEffect(() => {
+    if (showSummary && numericAmount <= 0) {
+      setShowSummary(false);
+    }
+  }, [showSummary, numericAmount]);
+
   return (
     <Box
       w="full"
@@ -51,7 +57,7 @@ export default function CashOut({ currency }: Props) {
       pb="8"
       fontFamily="var(--font-raleway), Raleway, sans-serif"
     >
-      {!showSummary ? (
+      {!showSummary || numericAmount <= 0 ? (
         <Formik
           enableReinitialize
           initialValues={{ amount: amount || "" }}
